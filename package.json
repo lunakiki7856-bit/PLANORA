@@ -1,0 +1,19 @@
+{
+  "name": "planora",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PLANORA - Plan your life. Make it happen. Telegram bot + Mini App.",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --include=dev --prefix web",
+    "migrate": "npm run migrate --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:web": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "start": "npm run migrate --prefix server && npm start --prefix server",
+    "test": "npm test --prefix server",
+    "check": "npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

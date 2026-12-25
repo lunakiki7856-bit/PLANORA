@@ -1,0 +1,53 @@
+/* Home */
+.greet h1 { font-size: 1.7rem; } .greet .date { color: var(--muted); font-weight: 600; margin-top: 2px; }
+.nudge { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--brand); margin-top: var(--s3); max-width: 34ch; }
+.today-line { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--s2); }
+.today-line strong { font-family: var(--font-display); font-size: 1.6rem; }
+.zuri-link { display: flex; align-items: center; gap: var(--s3); width: 100%; text-align: left; padding: var(--s3) var(--s4); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+
+/* ZURI orb */
+.orb { --size: 44px; width: var(--size); height: var(--size); border-radius: 50%; flex: none; position: relative;
+  background: radial-gradient(circle at 32% 26%, var(--orb-a), var(--orb-b) 52%, var(--orb-c) 100%);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold-bright), 0 8px 24px color-mix(in srgb, var(--orb-b) 45%, transparent); }
+.orb::after { content: ''; position: absolute; inset: 14% 40% 52% 18%; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(2px); }
+.orb.big { --size: 92px; animation: breathe 5s ease-in-out infinite; }
+.orb.thinking { animation: breathe 1.2s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.05); } }
+
+/* Chat */
+.chat { display: flex; flex-direction: column; gap: var(--s3); }
+.bubble { max-width: 86%; padding: 10px 14px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.user { align-self: flex-end; background: var(--brand); color: var(--brand-ink); border-bottom-right-radius: 6px; }
+.bubble.assistant { align-self: flex-start; background: var(--surface); box-shadow: 0 0 0 1px var(--line); border-bottom-left-radius: 6px; }
+.proposal { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px dashed var(--line); }
+.proposal ul { margin: var(--s2) 0; padding-left: 18px; }
+.composer { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px); display: flex; gap: var(--s2); margin-top: var(--s4); padding: var(--s2); background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(20,5,40,.14); }
+.composer .input { box-shadow: none; background: transparent; }
+.dots { display: inline-flex; gap: 4px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: dot 1s infinite; } .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { transform: translateY(-4px); opacity: .5; } }
+
+/* Universe */
+.scene { border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: #120726; }
+.scene svg { display: block; width: 100%; height: auto; }
+.twinkle { animation: twinkle 4s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .45; } }
+.xp { display: flex; align-items: baseline; justify-content: space-between; margin: var(--s4) 0 var(--s2); }
+.level-n { font-family: var(--font-display); font-size: 1.9rem; }
+.unlock-grid, .badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); }
+.tile { padding: var(--s3); border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line); }
+.tile.locked { opacity: .55; } .tile h3 { font-size: .92rem; } .tile p { font-size: .8rem; color: var(--muted); }
+.tile.got { background: var(--surface); box-shadow: inset 0 0 0 1px var(--gold-bright); }
+
+/* Progress */
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s4) var(--s5); }
+.fact b { display: block; font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; }
+.fact span { color: var(--muted); font-size: .86rem; }
+.chart { width: 100%; height: 150px; display: block; }
+.chart text { fill: var(--muted); font-size: 9px; font-family: var(--font-ui); }
+.chart .bar-rect { fill: var(--brand); } .chart .bar-rect.today { fill: var(--gold-bright); }
+
+/* Profile */
+.avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--tint); display: grid; place-items: center; color: var(--brand); font-family: var(--font-display); font-size: 1.6rem; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold-bright); }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.setting:last-child { border-bottom: 0; }
+.group { margin-bottom: var(--s5); }
+.group > h2 { font-size: 1.05rem; margin-bottom: var(--s2); }

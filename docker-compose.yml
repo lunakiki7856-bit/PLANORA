@@ -1,0 +1,23 @@
+# Own server or laptop with Docker: fill in .env, then `docker compose up --build`.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: planora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d planora]
+      interval: 5s
+      retries: 20
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/planora
+      DATABASE_SSL: "off"
+    ports: ["3000:3000"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+volumes:
+  pgdata:

@@ -39,7 +39,11 @@ You need Node.js 20+ and PostgreSQL 14+.
 4. In @BotFather: create the public bot and the admin bot, copy both tokens, and (optional) set the Mini App / menu button. The server sets the menu button and the command list itself on start.
 5. Open the bot in Telegram, send `/start`, tap **Open PLANORA**.
 
-Telegram needs **HTTPS**. Run **one** server instance: the bots use long polling (a second instance gets a 409 conflict, which is logged and shown in `/health`). Use webhooks before scaling out.
+Telegram needs **HTTPS**. Run **one** server instance (reminders run inside it).
+
+**Telegram delivery:** `TELEGRAM_MODE=polling` (default) or `webhook`. In webhook mode the server registers `PUBLIC_URL/telegram/public` and `/telegram/admin` itself and checks Telegram's secret header.
+
+**Ready-made deployment files:** `render.yaml` (Render Blueprint with a database), `Dockerfile` and `docker-compose.yml` (own server). `.github/workflows/ci.yml` installs, tests and builds on every push.
 
 Optional: set `DATABASE_SSL=verify` (and `DATABASE_CA_CERT`) once your database provider's certificate can be verified. The default for a remote production database is an encrypted connection without certificate verification.
 
@@ -57,6 +61,7 @@ Optional: set `DATABASE_SSL=verify` (and `DATABASE_CA_CERT`) once your database 
 | `PREMIUM_MONTHLY_STARS`, `PREMIUM_YEARLY_STARS` | optional | Prices in Telegram Stars (defaults 250 and 2000) |
 | `PAYMENT_RECORD_RETENTION_DAYS` | optional | How long the minimal payment ledger is kept after account deletion (default 2555 = about 7 years; `0` = keep until you remove it). A default, not legal advice: confirm the period with your accountant |
 | `DATABASE_SSL`, `DATABASE_CA_CERT` | optional | `verify`, `no-verify` or `off` (see above) |
+| `TELEGRAM_MODE` | optional | `polling` (default) or `webhook` |
 | `NODE_ENV`, `PORT`, `DEV_AUTH_BYPASS` | optional | `NODE_ENV=production` on real deployments; bypass is for local testing only |
 
 `.env.example` contains no real credentials and no personal ids. `.env` is git-ignored.

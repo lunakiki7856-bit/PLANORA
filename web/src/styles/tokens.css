@@ -1,0 +1,26 @@
+:root {
+  --font-ui: 'Nunito', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --font-display: 'Playfair Display', 'Noto Serif Ethiopic', Georgia, serif;
+
+  --r-sm: 8px; --r-md: 14px; --r-lg: 24px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --nav-h: 68px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* Light: warm cream paper, aubergine ink, antique gold */
+:root, :root[data-theme='light'] {
+  --bg: #F6F0E4; --surface: #FFFBF3; --surface-2: #EFE6D6;
+  --ink: #2A1A45; --muted: #6B5C85; --line: rgba(42,26,69,.13);
+  --brand: #4B2A7B; --brand-ink: #FFFFFF; --tint: #E4DAF6;
+  --gold: #A87A22; --gold-bright: #D4AF5A; --danger: #A63A3A; --ok: #3C7A55;
+  --orb-a: #E9DEFF; --orb-b: #8A63D2; --orb-c: #3A1C66;
+  --scene-a: #2B1650; --scene-b: #120726;
+}
+:root[data-theme='dark'] {
+  --bg: #150A26; --surface: #1F1236; --surface-2: #2A1B47;
+  --ink: #F3ECFA; --muted: #B7A8D4; --line: rgba(243,236,250,.14);
+  --brand: #CDBBF5; --brand-ink: #1A0C30; --tint: #34225A;
+  --gold: #E0BD6B; --gold-bright: #E8C877; --danger: #E58A8A; --ok: #7CC59C;
+  --orb-a: #F4EDFF; --orb-b: #9C78E6; --orb-c: #4B2A7B;
+}
