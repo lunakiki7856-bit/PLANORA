@@ -62,6 +62,10 @@ export default function Profile() {
           <span className="label">{t('profile.theme')}</span>
           <Segmented label={t('profile.theme')} value={me.theme} onChange={(v) => updateMe({ theme: v })} options={['system', 'light', 'dark'].map((v) => ({ value: v, label: t(`theme.${v}`) }))} />
         </div>
+        <div className="field">
+          <span className="label">{t('profile.zuriGender')}</span>
+          <Segmented label={t('profile.zuriGender')} value={me.zuriGender || 'female'} onChange={(v) => updateMe({ zuriGender: v })} options={['female', 'male'].map((v) => ({ value: v, label: t(`zuri.${v}`) }))} />
+        </div>
       </section>
 
       <section id="notifications" className="group" style={{ marginBottom: 0 }}>

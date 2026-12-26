@@ -14,7 +14,7 @@ export const publicUser = (u) => ({
   id: u.id, firstName: u.first_name, lastName: u.last_name, username: u.username, photoUrl: u.photo_url,
   language: u.language, theme: u.theme, timezone: u.timezone,
   notifyReminders: u.notify_reminders, notifyDeadlines: u.notify_deadlines, notifySummary: u.notify_summary,
-  summaryHour: u.summary_hour, universeName: u.universe_name, universeTheme: u.universe_theme, createdAt: u.created_at,
+  summaryHour: u.summary_hour, universeName: u.universe_name, universeTheme: u.universe_theme, zuriGender: u.zuri_gender, createdAt: u.created_at,
   premium: isPremium(u), premiumUntil: u.premium_until,
 });
 
@@ -26,6 +26,7 @@ const patchSchema = z.object({
   timezone: z.string().refine(isValidTimezone, 'Invalid time zone'),
   notifyReminders: z.boolean(), notifyDeadlines: z.boolean(), notifySummary: z.boolean(),
   summaryHour: z.number().int().min(0).max(23),
+  zuriGender: z.enum(['female', 'male']),
   universeName: str(40).nullable(),
   universeTheme: z.enum(['amethyst', 'midnight', 'dawn', 'ember', 'ocean']),
 }).partial().strict();
@@ -33,7 +34,7 @@ const patchSchema = z.object({
 const COLUMNS = {
   language: 'language', theme: 'theme', timezone: 'timezone', notifyReminders: 'notify_reminders',
   notifyDeadlines: 'notify_deadlines', notifySummary: 'notify_summary', summaryHour: 'summary_hour',
-  universeName: 'universe_name', universeTheme: 'universe_theme',
+  universeName: 'universe_name', universeTheme: 'universe_theme', zuriGender: 'zuri_gender',
 };
 
 router.patch('/', asyncHandler(async (req, res) => {

@@ -68,11 +68,12 @@ export async function startPublicBot() {
   // Telegram requires every bot that sells things to answer /paysupport and to offer its terms.
   bot.command('paysupport', async (ctx) => ctx.reply(bt((await findUser(ctx))?.language || 'en').paysupport));
   bot.command('privacy', async (ctx) => {
-    const lang = (await findUser(ctx))?.language || 'en';
-    await ctx.reply(bt(lang).privacy + (config.zuri.provider === 'gemini' ? `\n\n${geminiPrivacy(lang)}` : ''));
+    const user = await findUser(ctx);
+    const lang = user?.language || 'en';
+    await ctx.reply(bt(lang).privacy + (config.zuri.provider === 'gemini' ? `\n\n${geminiPrivacy(lang, user?.zuri_gender)}` : ''));
   });
   bot.command('terms', async (ctx) => ctx.reply(bt((await findUser(ctx))?.language || 'en').terms));
-  bot.command('zuri', withUser(async (ctx, u, T) => ctx.reply(T.zuri, { reply_markup: appKeyboard(u.language) })));
+  bot.command('zuri', withUser(async (ctx, u, T) => ctx.reply(u.zuri_gender === 'male' && T.zuriMale ? T.zuriMale : T.zuri, { reply_markup: appKeyboard(u.language) })));
   bot.command('settings', withUser(async (ctx, u, T) => ctx.reply(T.settings, { reply_markup: appKeyboard(u.language) })));
 
   // Cosmetic set-up. A failure here must not stop the bot from receiving messages.

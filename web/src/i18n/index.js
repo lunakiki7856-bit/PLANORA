@@ -8,10 +8,11 @@ export const LANGUAGES = [
   { code: 'am', label: 'አማርኛ', locale: 'am-ET', dict: am },
 ];
 
-export function makeT(code) {
+// variant 'male' picks '<key>.male' where the language has one (words that change with ZURI's gender).
+export function makeT(code, variant) {
   const lang = LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];
   return (key, vars) => {
-    let s = lang.dict[key] ?? en[key] ?? key;
+    let s = (variant === 'male' ? lang.dict[`${key}.male`] : undefined) ?? lang.dict[key] ?? en[key] ?? key;
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
     return s;
   };

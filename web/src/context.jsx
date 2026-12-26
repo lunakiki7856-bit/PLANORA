@@ -15,7 +15,7 @@ export function AppProvider({ children }) {
   const [version, setVersion] = useState(0);
   const [toast, setToast] = useState(null);
 
-  const t = useMemo(() => makeT(lang), [lang]);
+  const t = useMemo(() => makeT(lang, me?.zuriGender), [lang, me?.zuriGender]);
   const locale = localeOf(lang);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
   const notify = useCallback((message, type = 'info') => {

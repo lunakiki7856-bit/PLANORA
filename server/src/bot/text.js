@@ -35,6 +35,7 @@ export const BOT_TEXT = {
     done: 'ተጠናቋል', overdue: 'ጊዜው አልፏል',
     progress: (d, t, s) => `የተጠናቀቁ ተግባራት፦ ከ${t} ውስጥ ${d}\nተከታታይ ቀናት፦ ${s}`,
     zuri: 'ዙሪ በመተግበሪያው ውስጥ ትገኛለች። PLANORAን ከፍተው ዙሪን ይንኩ።',
+    zuriMale: 'ዙሪ በመተግበሪያው ውስጥ ይገኛል። PLANORAን ከፍተው ዙሪን ይንኩ።',
     settings: 'ቋንቋ፣ ገጽታ እና ማሳወቂያዎችን በመተግበሪያው ውስጥ መቀየር ይችላሉ።',
     help: 'ትዕዛዞች፦\n/start - እንኳን ደህና መጡ\n/app - PLANORAን ክፈት\n/plans - ንቁ እቅዶች\n/today - የዛሬ ተግባራት\n/progress - እድገትዎ\n/zuri - ከዙሪ ጋር ተነጋገሩ\n/premium - የፕሪሚየም ሁኔታ\n/paysupport - የክፍያ እርዳታ\n/terms - የፕሪሚየም ውሎች\n/privacy - የእርስዎ መረጃ\n/settings - ቅንብሮች\n/help - ይህ መልእክት',
     needStart: 'መጀመሪያ መለያ ለመፍጠር PLANORAን ይክፈቱ።',
@@ -56,6 +57,8 @@ export const BOT_TEXT = {
 export const bt = (lang) => BOT_TEXT[lang] || BOT_TEXT.en;
 
 // Added to /privacy while ZURI runs on Google's free tier.
-export const geminiPrivacy = (lang) => (lang === 'am'
-  ? 'ዙሪ የGoogle Gemini ነፃ አገልግሎትን ትጠቀማለች። ለዙሪ የሚልኩት እና ዙሪ ስለ እርስዎ የያዘቻቸው መረጃዎች ወደ Google ይላካሉ፤ Google ምርቶቹን ለማሻሻል ሊጠቀምባቸው ይችላል፤ ሰዎችም ሊያነቧቸው ይችላሉ።'
-  : 'ZURI uses Google Gemini’s free service. What you send ZURI, and what she knows about you, goes to Google, which may use it to improve its products, and people may read it.');
+export const geminiPrivacy = (lang, gender) => (lang === 'am'
+  ? gender === 'male'
+    ? 'ዙሪ የGoogle Gemini ነፃ አገልግሎትን ይጠቀማል። ለዙሪ የሚልኩት እና ዙሪ ስለ እርስዎ የያዛቸው መረጃዎች ወደ Google ይላካሉ፤ Google ምርቶቹን ለማሻሻል ሊጠቀምባቸው ይችላል፤ ሰዎችም ሊያነቧቸው ይችላሉ።'
+    : 'ዙሪ የGoogle Gemini ነፃ አገልግሎትን ትጠቀማለች። ለዙሪ የሚልኩት እና ዙሪ ስለ እርስዎ የያዘቻቸው መረጃዎች ወደ Google ይላካሉ፤ Google ምርቶቹን ለማሻሻል ሊጠቀምባቸው ይችላል፤ ሰዎችም ሊያነቧቸው ይችላሉ።'
+  : `ZURI uses Google Gemini’s free service. What you send ZURI, and what ${gender === 'male' ? 'he' : 'she'} knows about you, goes to Google, which may use it to improve its products, and people may read it.`);

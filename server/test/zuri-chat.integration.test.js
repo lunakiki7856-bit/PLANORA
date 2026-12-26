@@ -42,10 +42,15 @@ for (const provider of ['anthropic', 'gemini']) test(`ZURI response flow (${prov
     const second = await call('POST', '/api/zuri/chat', { message: 'when should I study?' });
     assert.equal(second.body.reply, 'I know you prefer mornings.');
 
+    assert.equal((await call('GET', '/api/me')).body.user.zuriGender, 'female');
+    assert.equal((await call('PATCH', '/api/me', { zuriGender: 'male' })).body.user.zuriGender, 'male');
+    assert.equal((await call('PATCH', '/api/me', { zuriGender: 'other' })).status, 400);
+    assert.equal((await call('POST', '/api/zuri/chat', { message: 'who are you?' })).body.reply.endsWith('[male]'), true);
+
     const broke = await call('POST', '/api/zuri/chat', { message: 'NO_CREDIT' });
     assert.equal(broke.status, provider === 'gemini' ? 502 : 503);
     assert.equal(broke.body.error.code, provider === 'gemini' ? 'ZURI_PROVIDER_ERROR' : 'ZURI_SETUP');
-    assert.equal((await call('GET', '/api/zuri/status')).body.usedToday, 2, 'a failed answer must not use the allowance');
+    assert.equal((await call('GET', '/api/zuri/status')).body.usedToday, 3, 'a failed answer must not use the allowance');
     assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM error_log WHERE source=$1", [provider === 'gemini' ? 'zuri-provider' : 'zuri-billing'])).rows[0].n, 1);
   } finally {
     server.kill();
