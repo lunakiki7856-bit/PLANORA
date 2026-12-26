@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useApp } from '../context.jsx';
 import { useAsync } from '../hooks.js';
+import { motivationKey } from '../lib/motivation.js';
 import { dueLabel, categoryLabel, percent } from '../format.js';
 import Icon from '../components/Icon.jsx';
 import ZuriAvatar from '../components/ZuriAvatar.jsx';
@@ -52,6 +53,8 @@ export default function Home({ go }) {
           <Icon name="bell" />{alerts.length > 0 && <span className="badge-dot" />}
         </button>
       </header>
+
+      <p className="motivate">{t(motivationKey(), { name: me.firstName || t('motivate.friend') })}</p>
 
       {loading && !data && <Loading rows={5} />}
       {error && !data && <ErrorState error={error} onRetry={reload} />}

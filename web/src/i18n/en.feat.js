@@ -161,4 +161,13 @@ export default {
   'game.today': "Today's quests", 'game.streak': 'Streak: {n} days', 'game.quest.task': 'Finish 1 task', 'game.quest.focus': 'Finish a focus session (10 minutes or more)',
   'game.shining': 'Both quests done. Your universe is shining!', 'game.hint': 'Each task and each 10-minute focus session earns a star. Every new level adds a planet.',
   'theme.rose': 'Rose', 'theme.emerald': 'Emerald',
+  'motivate.back': 'Welcome back, {name}. Your plans have missed you. Let us continue where you left off.',
+  'motivate.friend': 'friend',
+  'motivate.1': '{name}, every great achievement begins with one small step. Take yours today.',
+  'motivate.2': '{name}, progress matters more than perfection. Keep moving forward.',
+  'motivate.3': '{name}, the effort you give today builds the future you want.',
+  'motivate.4': '{name}, stay focused. You are capable of more than you think.',
+  'motivate.5': '{name}, consistency turns plans into results. You are on your way.',
+  'motivate.6': '{name}, begin with what matters most, and the rest will follow.',
+  'motivate.7': '{name}, be proud of how far you have come, and keep going.',
 };

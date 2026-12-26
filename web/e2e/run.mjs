@@ -47,6 +47,12 @@ await step('home renders the greeting, tasks and deadlines', async () => {
   assert.ok(await page.getByText('Practise chords').count());
   await noSideScroll('home'); await shot('home');
 });
+await step('home greets by name, and welcomes back someone who was away', async () => {
+  assert.match(await page.locator('.motivate').innerText(), /^Sara, /);
+  await page.evaluate(() => localStorage.setItem('planora.lastVisit', JSON.stringify('2026-01-01')));
+  await page.reload(); await page.waitForSelector('.today-line');
+  assert.match(await page.locator('.motivate').innerText(), /Welcome back, Sara\. Your plans have missed you/);
+});
 await step('a very long task title wraps instead of widening the page', async () => { await noSideScroll('long title'); });
 
 await step('quick-add sheet: typing keeps focus (keyboard stays open) and saves with the right data', async () => {
