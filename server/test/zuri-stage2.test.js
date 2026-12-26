@@ -112,3 +112,20 @@ test('low effort is requested only from models that accept it, and setup failure
   assert.equal(await code(404, ''), 'MODEL');
   assert.equal(await code(400, 'something else'), 'PROVIDER');
 });
+
+test('Gemini: request shape, hidden thoughts are dropped, and failures are told apart', async () => {
+  let seen;
+  const args = { provider: 'gemini', apiKey: 'G', model: 'gemini-3.8-flash', system: 'SYS', messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'yes' }, { role: 'user', content: 'ሰላም' }] };
+  const out = await callModel({ ...args, fetchImpl: async (url, init) => { seen = { url, headers: init.headers, body: JSON.parse(init.body) }; return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'secret', thought: true }, { text: 'ሰላም!' }] } }] }) }; } });
+  assert.equal(out, 'ሰላም!');
+  assert.equal(seen.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
+  assert.equal(seen.headers['x-goog-api-key'], 'G');
+  assert.deepEqual(seen.body.contents.map((c) => c.role), ['user', 'model', 'user']);
+  assert.equal(seen.body.systemInstruction.parts[0].text, 'SYS');
+  assert.equal(seen.body.generationConfig.thinkingConfig.thinkingLevel, 'low');
+  const code = async (status, detail) => { try { await callModel({ ...args, fetchImpl: async () => ({ ok: false, status, text: async () => detail }) }); } catch (e) { return e.code; } return null; };
+  assert.equal(await code(400, 'API key not valid. Please pass a valid API key.'), 'AUTH');
+  assert.equal(await code(400, 'User location is not supported for the API use.'), 'REGION');
+  assert.equal(await code(404, ''), 'MODEL');
+  assert.equal(await code(429, ''), 'BUSY');
+});

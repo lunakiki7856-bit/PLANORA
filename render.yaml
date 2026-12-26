@@ -24,5 +24,6 @@ services:
       - { key: ADMIN_BOT_TOKEN, sync: false }
       - { key: ADMIN_TELEGRAM_IDS, sync: false }
       - { key: CREATOR_TELEGRAM_IDS, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
       - { key: ANTHROPIC_API_KEY, sync: false }
       # PUBLIC_URL is not needed: Render's own address (RENDER_EXTERNAL_URL) is used. Set it for a custom domain.

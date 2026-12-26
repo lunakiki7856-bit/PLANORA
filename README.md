@@ -58,6 +58,7 @@ Optional: set `DATABASE_SSL=verify` (and `DATABASE_CA_CERT`) once your database 
 | `ADMIN_TELEGRAM_IDS` | for admin | Comma-separated numeric Telegram ids. **Empty by default**: nobody is admin until you set it, privately, in production |
 | `CREATOR_TELEGRAM_IDS` | for creator recognition | Diana's numeric Telegram id. Empty = nobody is recognised as the creator. Find an id with @userinfobot |
 | `ANTHROPIC_API_KEY`, `ZURI_MODEL` | for ZURI | Empty key = ZURI honestly says she is not connected. Default model `claude-sonnet-5-5` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | If the key is set, ZURI uses Google Gemini instead of Claude (default `gemini-3.8-flash`). On the free tier Google may use and review chats; the app and `/privacy` say so |
 | `PREMIUM_MONTHLY_STARS`, `PREMIUM_YEARLY_STARS` | optional | Prices in Telegram Stars (defaults 250 and 2000) |
 | `PAYMENT_RECORD_RETENTION_DAYS` | optional | How long the minimal payment ledger is kept after account deletion (default 2555 = about 7 years; `0` = keep until you remove it). A default, not legal advice: confirm the period with your accountant |
 | `DATABASE_SSL`, `DATABASE_CA_CERT` | optional | `verify`, `no-verify` or `off` (see above) |

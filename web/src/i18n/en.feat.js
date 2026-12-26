@@ -17,6 +17,7 @@ export default {
   'error.IMAGE_TOO_LARGE': 'That image is too large.',
   'error.PAYMENTS_UNAVAILABLE': 'Payments are not available right now. Please try again later.',
   'error.ZURI_NOT_CONFIGURED': 'ZURI is not connected yet.',
+  'zuri.geminiNotice': 'ZURI uses Google Gemini’s free service. Google may use what you send, and ZURI’s notes about you, to improve its products, and people may read it. Do not share private information.',
   'error.ZURI_SETUP': 'ZURI cannot answer because of a setup problem. The app owner needs to fix it.',
   'error.ZURI_PROVIDER_ERROR': 'ZURI could not answer right now. Please try again.',
 

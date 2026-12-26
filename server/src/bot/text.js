@@ -54,3 +54,8 @@ export const BOT_TEXT = {
   },
 };
 export const bt = (lang) => BOT_TEXT[lang] || BOT_TEXT.en;
+
+// Added to /privacy while ZURI runs on Google's free tier.
+export const geminiPrivacy = (lang) => (lang === 'am'
+  ? 'ዙሪ የGoogle Gemini ነፃ አገልግሎትን ትጠቀማለች። ለዙሪ የሚልኩት እና ዙሪ ስለ እርስዎ የያዘቻቸው መረጃዎች ወደ Google ይላካሉ፤ Google ምርቶቹን ለማሻሻል ሊጠቀምባቸው ይችላል፤ ሰዎችም ሊያነቧቸው ይችላሉ።'
+  : 'ZURI uses Google Gemini’s free service. What you send ZURI, and what she knows about you, goes to Google, which may use it to improve its products, and people may read it.');

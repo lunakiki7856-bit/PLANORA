@@ -42,7 +42,10 @@ export const config = {
   devAuthBypass: !isProd && env.DEV_AUTH_BYPASS === 'true',
   premium: { monthlyStars: int(env.PREMIUM_MONTHLY_STARS, 250), yearlyStars: int(env.PREMIUM_YEARLY_STARS, 2000) },
   uploads: { maxBytes: 2 * 1024 * 1024, maxTotalBytes: 80 * 1024 * 1024 },
-  zuri: { apiKey: secret(env.ANTHROPIC_API_KEY), model: secret(env.ZURI_MODEL) || 'claude-sonnet-5-5' },
+  // GEMINI_API_KEY switches ZURI to Google Gemini. Remove it to go back to Claude (ANTHROPIC_API_KEY).
+  zuri: secret(env.GEMINI_API_KEY)
+    ? { provider: 'gemini', apiKey: secret(env.GEMINI_API_KEY), model: secret(env.GEMINI_MODEL) || 'gemini-3.8-flash' }
+    : { provider: 'anthropic', apiKey: secret(env.ANTHROPIC_API_KEY), model: secret(env.ZURI_MODEL) || 'claude-sonnet-5-5' },
 };
 
 export function assertConfig() {

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const url = process.env.TEST_DATABASE_URL;
 const PORT = 3988;
 
-test('ZURI response flow: reply, history, memory, and a billing failure', { skip: !url && 'set TEST_DATABASE_URL to run', timeout: 60000 }, async () => {
+for (const provider of ['anthropic', 'gemini']) test(`ZURI response flow (${provider}): reply, history, memory, and a failure`, { skip: !url && 'set TEST_DATABASE_URL to run', timeout: 60000 }, async () => {
   const { default: pg } = await import('pg');
   const db = new pg.Pool({ connectionString: url });
   await db.query('DROP SCHEMA public CASCADE');
@@ -16,7 +16,7 @@ test('ZURI response flow: reply, history, memory, and a billing failure', { skip
   const server = spawn(process.execPath, ['--import', new URL('./fake-provider.mjs', import.meta.url).href, fileURLToPath(new URL('../src/index.js', import.meta.url))], {
     stdio: ['ignore', 'inherit', 'inherit'],
     env: { ...process.env, DATABASE_URL: url, DATABASE_SSL: 'off', NODE_ENV: 'test', PORT: String(PORT), DEV_AUTH_BYPASS: 'true',
-      BOT_TOKEN: '', ADMIN_BOT_TOKEN: '', PUBLIC_URL: '', RENDER_EXTERNAL_URL: '', ANTHROPIC_API_KEY: ' "fake-key" ', ZURI_MODEL: '', TELEGRAM_MODE: 'polling' },
+      BOT_TOKEN: '', ADMIN_BOT_TOKEN: '', PUBLIC_URL: '', RENDER_EXTERNAL_URL: '', ANTHROPIC_API_KEY: provider === 'anthropic' ? ' "fake-key" ' : '', GEMINI_API_KEY: provider === 'gemini' ? 'fake-key' : '', GEMINI_MODEL: '', ZURI_MODEL: '', TELEGRAM_MODE: 'polling' },
   });
   const call = async (method, path, body) => {
     const res = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
@@ -28,7 +28,9 @@ test('ZURI response flow: reply, history, memory, and a billing failure', { skip
       assert.ok(i < 100, 'server did not start');
       await new Promise((r) => setTimeout(r, 200));
     }
-    assert.equal((await call('GET', '/api/zuri/status')).body.configured, true);
+    const status = (await call('GET', '/api/zuri/status')).body;
+    assert.equal(status.configured, true);
+    assert.equal(status.provider, provider);
 
     const first = await call('POST', '/api/zuri/chat', { message: 'hi' });
     assert.equal(first.status, 200);
@@ -41,10 +43,10 @@ test('ZURI response flow: reply, history, memory, and a billing failure', { skip
     assert.equal(second.body.reply, 'I know you prefer mornings.');
 
     const broke = await call('POST', '/api/zuri/chat', { message: 'NO_CREDIT' });
-    assert.equal(broke.status, 503);
-    assert.equal(broke.body.error.code, 'ZURI_SETUP');
+    assert.equal(broke.status, provider === 'gemini' ? 502 : 503);
+    assert.equal(broke.body.error.code, provider === 'gemini' ? 'ZURI_PROVIDER_ERROR' : 'ZURI_SETUP');
     assert.equal((await call('GET', '/api/zuri/status')).body.usedToday, 2, 'a failed answer must not use the allowance');
-    assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM error_log WHERE source='zuri-billing'")).rows[0].n, 1);
+    assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM error_log WHERE source=$1", [provider === 'gemini' ? 'zuri-provider' : 'zuri-billing'])).rows[0].n, 1);
   } finally {
     server.kill();
     await db.end();

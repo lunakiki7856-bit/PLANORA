@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
 import { query } from '../db.js';
+import { config } from '../config.js';
 import { asyncHandler, HttpError } from '../middleware/error.js';
 import { limitsFor } from '../services/premiumCore.js';
 import { chat, zuriConfigured } from '../services/zuri.js';
@@ -14,7 +15,7 @@ const limiter = rateLimit({ windowMs: 60_000, limit: 10, keyGenerator: (req) => 
   message: { error: { code: 'RATE_LIMITED', message: 'Please wait a moment before asking again.' } } });
 
 router.get('/status', asyncHandler(async (req, res) => {
-  res.json({ configured: zuriConfigured(), usedToday: await usedToday(query, req.user.id), dailyLimit: limitsFor(req.user).zuriPerDay });
+  res.json({ configured: zuriConfigured(), provider: config.zuri.provider, usedToday: await usedToday(query, req.user.id), dailyLimit: limitsFor(req.user).zuriPerDay });
 }));
 
 router.get('/messages', asyncHandler(async (req, res) => {

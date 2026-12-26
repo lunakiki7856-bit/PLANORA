@@ -17,6 +17,7 @@ export default {
   'error.IMAGE_TOO_LARGE': 'ይህ ምስል በጣም ትልቅ ነው።',
   'error.PAYMENTS_UNAVAILABLE': 'ክፍያ አሁን አይገኝም። እባክዎ ቆይተው ይሞክሩ።',
   'error.ZURI_NOT_CONFIGURED': 'ዙሪ ገና አልተገናኘችም።',
+  'zuri.geminiNotice': 'ዙሪ የGoogle Gemini ነፃ አገልግሎትን ትጠቀማለች። Google የሚልኩትን እና ዙሪ ስለ እርስዎ የያዘቻቸውን መረጃዎች ምርቶቹን ለማሻሻል ሊጠቀምባቸው ይችላል፤ ሰዎችም ሊያነቧቸው ይችላሉ። የግል ሚስጥር አያጋሩ።',
   'error.ZURI_SETUP': 'ዙሪ በማዋቀር ችግር ምክንያት መመለስ አልቻለችም። የመተግበሪያው ባለቤት ማስተካከል ይኖርበታል።',
   'error.ZURI_PROVIDER_ERROR': 'ዙሪ አሁን መመለስ አልቻለችም። እባክዎ እንደገና ይሞክሩ።',
 

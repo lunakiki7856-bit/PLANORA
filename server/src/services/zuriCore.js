@@ -133,7 +133,12 @@ function failureCode(status, detail) {
 }
 
 /** What the app owner should check, for the server log. */
-export const ownerHint = (code) => ({
+export const ownerHint = (code, provider) => (provider === 'gemini' && {
+  AUTH: 'The API key was rejected. Check GEMINI_API_KEY.',
+  MODEL: 'The model was not found. Delete GEMINI_MODEL to use the default, or correct it.',
+  BUSY: 'Google is busy or the free limit is used up for now.',
+  REGION: 'Google does not offer the free Gemini API from this server location.',
+}[code]) || ({
   AUTH: 'The API key was rejected. Check ANTHROPIC_API_KEY.',
   BILLING: 'The Anthropic account has a billing problem. Add API credits at https://platform.claude.com.',
   MODEL: 'The model was not found. Delete ZURI_MODEL to use the default, or correct it.',
@@ -143,14 +148,52 @@ export const ownerHint = (code) => ({
   EMPTY: 'The AI service returned no text.',
 }[code] || 'The AI service refused the request.');
 
-/** Asks the provider whether the key and model work. Costs nothing, but cannot detect an empty credit balance. */
-export async function checkModel({ apiKey, model, fetchImpl = fetch, timeoutMs = 10000 }) {
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
+
+function geminiFailureCode(status, detail) {
+  if (status === 401 || status === 403 || (status === 400 && /api[ _]key/i.test(detail))) return 'AUTH';
+  if (status === 400 && /location is not supported/i.test(detail)) return 'REGION';
+  if (status === 404) return 'MODEL';
+  if ([429, 502, 503].includes(status)) return 'BUSY';
+  return 'PROVIDER';
+}
+
+async function callGemini({ apiKey, model, system, messages, maxTokens = 1200, timeoutMs = 45000, fetchImpl = fetch }) {
+  let res;
   try {
-    const res = await fetchImpl(`https://api.anthropic.com/v1/models/${encodeURIComponent(model)}`, {
-      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+    res = await fetchImpl(`${GEMINI_URL}${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: maxTokens, ...(/^gemini-3/.test(model) && { thinkingConfig: { thinkingLevel: 'low' } }) },
+      }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    return res.ok ? null : failureCode(res.status, (await res.text().catch(() => '')).slice(0, 300));
+  } catch (e) {
+    throw new ZuriError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK', String(e?.message || e));
+  }
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 500);
+    throw new ZuriError(geminiFailureCode(res.status, detail), `provider ${res.status}: ${detail}`);
+  }
+  const data = await res.json().catch(() => null);
+  const candidate = data?.candidates?.[0];
+  const text = (candidate?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
+  if (!text) throw new ZuriError('EMPTY', `empty answer (finishReason: ${candidate?.finishReason || data?.promptFeedback?.blockReason || 'unknown'})`);
+  return text;
+}
+
+/** Asks the provider whether the key and model work. Costs nothing, but cannot detect an empty credit balance. */
+export async function checkModel({ provider, apiKey, model, fetchImpl = fetch, timeoutMs = 10000 }) {
+  const gemini = provider === 'gemini';
+  try {
+    const res = await fetchImpl(`${gemini ? GEMINI_URL : 'https://api.anthropic.com/v1/models/'}${encodeURIComponent(model)}`, {
+      headers: gemini ? { 'x-goog-api-key': apiKey } : { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return res.ok ? null : (gemini ? geminiFailureCode : failureCode)(res.status, (await res.text().catch(() => '')).slice(0, 500));
   } catch {
     return 'NETWORK';
   }
@@ -167,8 +210,12 @@ export async function callModelWithRetry(args, { wait = sleepMs, retryDelayMs = 
   }
 }
 
-/** One call to the Anthropic Messages API. Throws ZuriError with a code the route maps to a clear message. */
-export async function callModel({ apiKey, model, system, messages, maxTokens = 1200, timeoutMs = 45000, fetchImpl = fetch }) {
+/** One call to the AI provider (Anthropic unless provider is 'gemini'). Throws ZuriError with a code the route maps to a clear message. */
+export async function callModel({ provider, ...args }) {
+  return provider === 'gemini' ? callGemini(args) : callAnthropic(args);
+}
+
+async function callAnthropic({ apiKey, model, system, messages, maxTokens = 1200, timeoutMs = 45000, fetchImpl = fetch }) {
   let res;
   try {
     res = await fetchImpl('https://api.anthropic.com/v1/messages', {

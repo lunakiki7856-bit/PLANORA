@@ -126,6 +126,7 @@ export default function Zuri({ go }) {
 
       {connected && (
         <>
+          {status.data.provider === 'gemini' && <p className="muted small" style={{ marginBottom: 16 }}>{t('zuri.geminiNotice')}</p>}
           {messages.length === 0 && (
             <div className="stack">
               <p className="nudge" style={{ marginTop: 0 }}>{t('zuri.intro')}</p>

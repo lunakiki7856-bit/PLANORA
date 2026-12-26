@@ -31,6 +31,7 @@ const FAILURES = {
   AUTH: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
   BILLING: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
   MODEL: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
+  REGION: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
 };
 
 export async function chat(user, message) {
@@ -45,10 +46,10 @@ export async function chat(user, message) {
 
   let raw;
   try {
-    raw = await callModelWithRetry({ apiKey: config.zuri.apiKey, model: config.zuri.model, system, maxTokens: 4000, messages: buildMessages(hist.rows.reverse(), message) }); // Amharic uses many tokens per word, so the ceiling is generous
+    raw = await callModelWithRetry({ ...config.zuri, system, maxTokens: 4000, messages: buildMessages(hist.rows.reverse(), message) }); // Amharic uses many tokens per word, so the ceiling is generous
   } catch (e) {
     if (!(e instanceof ZuriError)) throw e;
-    console.error(`ZURI provider problem [${e.code}]: ${ownerHint(e.code)} ${e.message}`);
+    console.error(`ZURI provider problem [${e.code}]: ${ownerHint(e.code, config.zuri.provider)} ${e.message}`);
     await logError(`zuri-${e.code.toLowerCase()}`, e); // visible to the owner in the admin bot
     const [status, code, text] = FAILURES[e.code] || [502, 'ZURI_PROVIDER_ERROR', 'ZURI could not answer right now.'];
     throw new HttpError(status, code, text);

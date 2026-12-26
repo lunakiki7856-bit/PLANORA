@@ -1,7 +1,7 @@
 import { Bot, InlineKeyboard } from 'grammy';
 import { config } from '../config.js';
 import { query, logError } from '../db.js';
-import { bt } from './text.js';
+import { bt, geminiPrivacy } from './text.js';
 import { useWebhook } from './webhook.js';
 import { localNow } from '../services/dates.js';
 import { getStats } from '../services/gamification.js';
@@ -67,7 +67,10 @@ export async function startPublicBot() {
   bot.command('premium', withUser(async (ctx, u, T) => ctx.reply(T.premiumInfo(isPremium(u), u.premium_until ? new Date(u.premium_until).toISOString().slice(0, 10) : ''), { reply_markup: appKeyboard(u.language) })));
   // Telegram requires every bot that sells things to answer /paysupport and to offer its terms.
   bot.command('paysupport', async (ctx) => ctx.reply(bt((await findUser(ctx))?.language || 'en').paysupport));
-  bot.command('privacy', async (ctx) => ctx.reply(bt((await findUser(ctx))?.language || 'en').privacy));
+  bot.command('privacy', async (ctx) => {
+    const lang = (await findUser(ctx))?.language || 'en';
+    await ctx.reply(bt(lang).privacy + (config.zuri.provider === 'gemini' ? `\n\n${geminiPrivacy(lang)}` : ''));
+  });
   bot.command('terms', async (ctx) => ctx.reply(bt((await findUser(ctx))?.language || 'en').terms));
   bot.command('zuri', withUser(async (ctx, u, T) => ctx.reply(T.zuri, { reply_markup: appKeyboard(u.language) })));
   bot.command('settings', withUser(async (ctx, u, T) => ctx.reply(T.settings, { reply_markup: appKeyboard(u.language) })));

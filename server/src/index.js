@@ -94,10 +94,10 @@ app.use(errorHandler);
 const server = app.listen(config.port, () => console.log(`PLANORA server on :${config.port}`));
 
 // Say in the log whether ZURI is set up, so the owner does not have to guess. Never prints the key.
-if (!config.zuri.apiKey) console.warn('ZURI: not connected. Set ANTHROPIC_API_KEY.');
+if (!config.zuri.apiKey) console.warn('ZURI: not connected. Set GEMINI_API_KEY or ANTHROPIC_API_KEY.');
 else checkModel(config.zuri).then((code) => (code
-  ? console.error(`ZURI check failed [${code}]: ${ownerHint(code)}`)
-  : console.log(`ZURI: API key accepted, model ${config.zuri.model} is available.`)));
+  ? console.error(`ZURI check failed [${code}]: ${ownerHint(code, config.zuri.provider)}`)
+  : console.log(`ZURI: ${config.zuri.provider} API key accepted, model ${config.zuri.model} is available.`)));
 
 if (config.botToken) {
   startPublicBot().catch((e) => { console.error('Public bot failed to start:', e.message); logError('bot-start', e); });

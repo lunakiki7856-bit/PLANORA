@@ -16,7 +16,7 @@ test('API end to end: plans, dreams, daily limit counter, bad input, data deleti
   const server = spawn(process.execPath, [fileURLToPath(new URL('../src/index.js', import.meta.url))], {
     stdio: ['ignore', 'ignore', 'inherit'],
     env: { ...process.env, DATABASE_URL: url, DATABASE_SSL: 'off', NODE_ENV: 'test', PORT: String(PORT), DEV_AUTH_BYPASS: 'true',
-      BOT_TOKEN: '', ADMIN_BOT_TOKEN: '', PUBLIC_URL: '', RENDER_EXTERNAL_URL: '', ANTHROPIC_API_KEY: '', TELEGRAM_MODE: 'polling' },
+      BOT_TOKEN: '', ADMIN_BOT_TOKEN: '', PUBLIC_URL: '', RENDER_EXTERNAL_URL: '', ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '', TELEGRAM_MODE: 'polling' },
   });
   const call = async (method, path, body, headers = {}) => {
     const res = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers: { 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body) });

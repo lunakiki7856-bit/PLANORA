@@ -5,9 +5,10 @@
 import { buildSystemPrompt, buildMessages, extractBlocks, callModelWithRetry } from '../src/services/zuriCore.js';
 import { parseProposal, parseMemoryProposal } from '../src/services/zuriBlocks.js';
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
-const model = process.env.ZURI_MODEL || 'claude-sonnet-5-5';
-if (!apiKey) { console.error('Set ANTHROPIC_API_KEY to run this check.'); process.exit(2); }
+const provider = process.env.GEMINI_API_KEY ? 'gemini' : 'anthropic';
+const apiKey = process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY;
+const model = provider === 'gemini' ? process.env.GEMINI_MODEL || 'gemini-3.8-flash' : process.env.ZURI_MODEL || 'claude-sonnet-5-5';
+if (!apiKey) { console.error('Set GEMINI_API_KEY or ANTHROPIC_API_KEY to run this check.'); process.exit(2); }
 
 const ctx = { plans: [{ title: 'Learn guitar', total: 4, done: 1, deadline: null }], today: [], week: { done_7d: 3, overdue: 1 }, focusMinutes24h: 40 };
 const ETHIOPIC = /[\u1200-\u137F]/;
@@ -18,7 +19,7 @@ async function ask({ name, user, creator = false, turns, checks }) {
   console.log(`\n=== ${name}`);
   for (const [i, text] of turns.entries()) {
     const system = buildSystemPrompt({ user, ctx, memories: [], creator, today: new Date().toISOString().slice(0, 10), freshConversation: i === 0 });
-    const raw = await callModelWithRetry({ apiKey, model, system, maxTokens: 2000, messages: buildMessages(history, text) });
+    const raw = await callModelWithRetry({ provider, apiKey, model, system, maxTokens: 2000, messages: buildMessages(history, text) });
     const blocks = extractBlocks(raw);
     last = { ...blocks, proposal: parseProposal(blocks.proposal), memory: parseMemoryProposal(blocks.memory) };
     console.log(`> ${text}\nZURI: ${blocks.reply}${last.proposal ? `\n[proposal button: ${last.proposal.title}]` : ''}${last.memory ? `\n[memory prompt: ${last.memory.content}]` : ''}`);
