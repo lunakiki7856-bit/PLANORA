@@ -73,20 +73,20 @@ export const Bar = ({ value }) => <div className="bar" role="presentation"><i st
 
 export function Check({ checked, onChange, label }) {
   return (
-    <button className="hit" role="checkbox" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}>
+    <button type="button" className="hit" role="checkbox" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}>
       <span className="check" aria-checked={checked}><Icon name="check" /></span>
     </button>
   );
 }
 
 export function Switch({ checked, onChange, label }) {
-  return <button className="switch" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} />;
+  return <button type="button" className="switch" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} />;
 }
 
 export function Segmented({ value, options, onChange, label }) {
   return (
     <div className="seg" role="group" aria-label={label}>
-      {options.map((o) => <button key={o.value} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>)}
+      {options.map((o) => <button type="button" key={o.value} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>)}
     </div>
   );
 }

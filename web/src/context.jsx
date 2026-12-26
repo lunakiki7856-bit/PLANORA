@@ -32,7 +32,7 @@ export function AppProvider({ children }) {
       const stored = storedLang();
       if (!stored) setLang(user.language); // first run: use the saved account language
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (tz && tz !== user.timezone) api.updateMe({ timezone: tz }).then((r) => setMe(r.user)).catch(() => {});
+      if (tz && tz !== user.timezone) api.updateMe({ timezone: tz }).then((r) => { setMe(r.user); bump(); }).catch(() => {});
     }).catch(setBootError);
   }, []);
 

@@ -92,6 +92,17 @@ await step('plan detail: Back closes the edit sheet first, then the detail', asy
   await page.waitForSelector('.row-btn');
 });
 
+await step('create plan: tapping priority only selects it and does not submit the form', async () => {
+  await tab(1); await page.locator('.page-head .btn').click(); await page.waitForSelector('#pt');
+  await page.locator('#pt').fill('Read more');
+  const before = mock.log.filter((c) => c.method === 'POST' && c.path === '/plans').length;
+  const high = page.locator('.sheet .seg button').nth(2);
+  await high.click(); await page.waitForTimeout(300);
+  assert.equal(mock.log.filter((c) => c.method === 'POST' && c.path === '/plans').length, before, 'the plan was saved by tapping priority');
+  assert.equal(await high.getAttribute('aria-pressed'), 'true');
+  await page.keyboard.press('Escape'); await page.waitForSelector('.sheet', { state: 'detached' });
+});
+
 await step('ZURI: history in Amharic shows, sending shows a plan button and a memory question; nothing is saved until tapped', async () => {
   await tab(2); await page.waitForSelector('.bubble');
   assert.ok(await page.getByText('እንዴት ልርዳዎት').count());
