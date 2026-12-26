@@ -131,6 +131,16 @@ await step('universe and progress render', async () => { await tab(3); await pag
 for (const [label, sel] of [['Focus', '.ring'], ['Saving', '.ledger'], ['Memory Lane|Memories', '.timeline'], ['Dream', '.masonry'], ['Future Me|Letters', '.rooms'], ['Premium', '.compare']]) {
   await step(`page renders without overflow: ${label}`, async () => { await open(label); await page.waitForSelector(sel, { timeout: 4000 }); await noSideScroll(label); await shot(`page-${label.split('|')[0].replace(/\s/g, '')}`); });
 }
+await step('focus timer counts down without restarting itself in a loop', async () => {
+  await open('Focus'); await page.waitForSelector('.ring');
+  await page.evaluate(() => { window.__intervals = 0; const real = window.setInterval; window.setInterval = (...a) => { window.__intervals += 1; return real(...a); }; });
+  await page.locator('.btn.big').click(); await page.waitForTimeout(2600);
+  assert.notEqual(await page.locator('.ring-text strong').innerText(), '25:00');
+  assert.ok(await page.evaluate(() => window.__intervals) < 5, 'the timer keeps being restarted');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.evaluate(() => localStorage.removeItem('planora.focus.v1'));
+});
+
 await step('savings goal detail sheet opens', async () => { await open('Saving'); await page.locator('.ledger-row').first().click(); await page.waitForSelector('.big-money'); await shot('savings-detail'); await page.keyboard.press('Escape'); });
 
 await step('Profile > Delete my data sends the confirmation header, refreshes the account and explains the result', async () => {

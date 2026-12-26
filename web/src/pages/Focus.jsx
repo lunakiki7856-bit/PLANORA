@@ -85,6 +85,10 @@ export default function Focus() {
     else { setBanner({ title: t('focus.breakDone'), body: t('focus.breakDoneBody') }); setKind('focus'); if (r.kind === 'break') setCycle((c) => c + 1); }
   }, [record, t, cycle]);
 
+  // Kept in a ref so the timer below is not restarted on every screen update (that loop could overload slow phones).
+  const latest = useRef({});
+  latest.current = { finish, notify, t };
+
   // One tick per second while running; time is computed from the end timestamp so it stays right if the phone sleeps.
   useEffect(() => {
     if (!run || run.paused) return undefined;
@@ -92,14 +96,14 @@ export default function Focus() {
       const n = Date.now(); setNow(n);
       if (n < run.endAt) return;
       // Closed for a long time (for example a session left over from yesterday): do not count it as focus time.
-      if (n - run.endAt > 30 * 60_000) { persist(null); notify(t('focus.expired')); return; }
-      finish(run);
+      if (n - run.endAt > 30 * 60_000) { persist(null); latest.current.notify(latest.current.t('focus.expired')); return; }
+      latest.current.finish(run);
     };
     tick();
     const id = setInterval(tick, 1000);
     document.addEventListener('visibilitychange', tick);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
-  }, [run, finish, notify, t]);
+  }, [run]);
   useEffect(() => { if (store.get(PENDING, []).length) flush(); }, [flush]);
 
   const start = () => { setBanner(null); persist({ kind, planned: minutes * 60, endAt: Date.now() + minutes * 60000, paused: false, remaining: minutes * 60, label: kind === 'focus' ? label.trim() : '' }); };
