@@ -2,7 +2,7 @@ import { config } from '../config.js';
 import { query, logError } from '../db.js';
 import { parseProposal, parseMemoryProposal } from './zuriBlocks.js';
 import { HttpError } from '../middleware/error.js';
-import { buildSystemPrompt, buildMessages, extractBlocks, callModelWithRetry, isCreator, isFreshConversation, fallbackReply, ZuriError } from './zuriCore.js';
+import { buildSystemPrompt, buildMessages, extractBlocks, callModelWithRetry, isCreator, isFreshConversation, fallbackReply, ownerHint, ZuriError } from './zuriCore.js';
 import { listMemories } from './zuriMemory.js';
 import { localNow } from './dates.js';
 
@@ -28,7 +28,9 @@ async function buildContext(user) {
 const FAILURES = {
   TIMEOUT: [504, 'ZURI_TIMEOUT', 'ZURI took too long to answer.'],
   BUSY: [503, 'ZURI_BUSY', 'ZURI is busy right now.'],
-  EMPTY: [502, 'ZURI_PROVIDER_ERROR', 'ZURI could not answer right now.'],
+  AUTH: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
+  BILLING: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
+  MODEL: [503, 'ZURI_SETUP', 'ZURI has a setup problem.'],
 };
 
 export async function chat(user, message) {
@@ -46,8 +48,8 @@ export async function chat(user, message) {
     raw = await callModelWithRetry({ apiKey: config.zuri.apiKey, model: config.zuri.model, system, maxTokens: 4000, messages: buildMessages(hist.rows.reverse(), message) }); // Amharic uses many tokens per word, so the ceiling is generous
   } catch (e) {
     if (!(e instanceof ZuriError)) throw e;
-    console.error('ZURI provider problem:', e.code, e.message);
-    if (e.code === 'AUTH') { console.error('ZURI: the API key was rejected. Check ANTHROPIC_API_KEY.'); await logError('zuri-auth', e); }
+    console.error(`ZURI provider problem [${e.code}]: ${ownerHint(e.code)} ${e.message}`);
+    await logError(`zuri-${e.code.toLowerCase()}`, e); // visible to the owner in the admin bot
     const [status, code, text] = FAILURES[e.code] || [502, 'ZURI_PROVIDER_ERROR', 'ZURI could not answer right now.'];
     throw new HttpError(status, code, text);
   }

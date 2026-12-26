@@ -17,6 +17,7 @@ export default {
   'error.IMAGE_TOO_LARGE': 'ይህ ምስል በጣም ትልቅ ነው።',
   'error.PAYMENTS_UNAVAILABLE': 'ክፍያ አሁን አይገኝም። እባክዎ ቆይተው ይሞክሩ።',
   'error.ZURI_NOT_CONFIGURED': 'ዙሪ ገና አልተገናኘችም።',
+  'error.ZURI_SETUP': 'ዙሪ በማዋቀር ችግር ምክንያት መመለስ አልቻለችም። የመተግበሪያው ባለቤት ማስተካከል ይኖርበታል።',
   'error.ZURI_PROVIDER_ERROR': 'ዙሪ አሁን መመለስ አልቻለችም። እባክዎ እንደገና ይሞክሩ።',
 
   'more.title': 'ተጨማሪ', 'more.sub': 'የእርስዎ ቦታዎች',

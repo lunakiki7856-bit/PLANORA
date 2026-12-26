@@ -8,6 +8,8 @@ dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) });
 const env = process.env;
 const int = (v, d) => { const n = Number.parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : d; };
 const isProd = env.NODE_ENV === 'production';
+// Values pasted on a phone often pick up spaces, line breaks or quotes.
+const secret = (v) => (v || '').trim().replace(/^["']+|["']+$/g, '').trim();
 
 // Telegram only accepts https links for Mini App buttons and webhooks.
 function httpsUrl(value) {
@@ -40,7 +42,7 @@ export const config = {
   devAuthBypass: !isProd && env.DEV_AUTH_BYPASS === 'true',
   premium: { monthlyStars: int(env.PREMIUM_MONTHLY_STARS, 250), yearlyStars: int(env.PREMIUM_YEARLY_STARS, 2000) },
   uploads: { maxBytes: 2 * 1024 * 1024, maxTotalBytes: 80 * 1024 * 1024 },
-  zuri: { apiKey: env.ANTHROPIC_API_KEY || '', model: env.ZURI_MODEL || 'claude-sonnet-5-5' },
+  zuri: { apiKey: secret(env.ANTHROPIC_API_KEY), model: secret(env.ZURI_MODEL) || 'claude-sonnet-5-5' },
 };
 
 export function assertConfig() {

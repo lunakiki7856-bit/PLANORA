@@ -101,3 +101,14 @@ test('prompt asks for plain text because the chat window does not render Markdow
   assert.match(p, /plain text only/);
   assert.match(p, /never use \*\*bold\*\*/);
 });
+
+test('low effort is requested only from models that accept it, and setup failures are told apart', async () => {
+  const send = async (model) => { let body; await callModel({ apiKey: 'k', model, system: 's', messages: [], fetchImpl: async (_u, init) => { body = JSON.parse(init.body); return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'ok' }] }) }; } }); return body; };
+  assert.deepEqual((await send('claude-sonnet-5-5')).output_config, { effort: 'low' });
+  assert.equal((await send('claude-haiku-4-5')).output_config, undefined);
+  const code = async (status, detail) => { try { await callModel({ apiKey: 'k', model: 'm', system: 's', messages: [], fetchImpl: async () => ({ ok: false, status, text: async () => detail }) }); } catch (e) { return e.code; } return null; };
+  assert.equal(await code(400, 'Your credit balance is too low'), 'BILLING');
+  assert.equal(await code(402, ''), 'BILLING');
+  assert.equal(await code(404, ''), 'MODEL');
+  assert.equal(await code(400, 'something else'), 'PROVIDER');
+});

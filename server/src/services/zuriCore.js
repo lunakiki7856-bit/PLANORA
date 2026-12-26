@@ -120,6 +120,42 @@ export function parseJson(text) {
 
 const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Newer models think before answering, and that thinking uses the same max_tokens and time budget as the reply.
+// A chat companion should answer quickly, so ask those models for low effort. Older models reject the field.
+const HAS_EFFORT = /^claude-(sonnet-(4-6|5)|opus-(4-[678]|5)|haiku-5|fable-5|mythos-5)/;
+
+function failureCode(status, detail) {
+  if (status === 401 || status === 403) return 'AUTH';
+  if (status === 402 || (status === 400 && /credit balance|billing/i.test(detail))) return 'BILLING';
+  if (status === 404) return 'MODEL';
+  if ([429, 502, 503, 529].includes(status)) return 'BUSY';
+  return 'PROVIDER';
+}
+
+/** What the app owner should check, for the server log. */
+export const ownerHint = (code) => ({
+  AUTH: 'The API key was rejected. Check ANTHROPIC_API_KEY.',
+  BILLING: 'The Anthropic account has a billing problem. Add API credits at https://platform.claude.com.',
+  MODEL: 'The model was not found. Delete ZURI_MODEL to use the default, or correct it.',
+  BUSY: 'The AI service is busy or the account hit a rate limit.',
+  TIMEOUT: 'The AI service took too long.',
+  NETWORK: 'The server could not reach the AI service.',
+  EMPTY: 'The AI service returned no text.',
+}[code] || 'The AI service refused the request.');
+
+/** Asks the provider whether the key and model work. Costs nothing, but cannot detect an empty credit balance. */
+export async function checkModel({ apiKey, model, fetchImpl = fetch, timeoutMs = 10000 }) {
+  try {
+    const res = await fetchImpl(`https://api.anthropic.com/v1/models/${encodeURIComponent(model)}`, {
+      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return res.ok ? null : failureCode(res.status, (await res.text().catch(() => '')).slice(0, 300));
+  } catch {
+    return 'NETWORK';
+  }
+}
+
 /** callModel with one retry for a busy provider or a dropped connection. A timeout is not retried (it would double the wait). */
 export async function callModelWithRetry(args, { wait = sleepMs, retryDelayMs = 900 } = {}) {
   try {
@@ -138,7 +174,7 @@ export async function callModel({ apiKey, model, system, messages, maxTokens = 1
     res = await fetchImpl('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages }),
+      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages, ...(HAS_EFFORT.test(model) && { output_config: { effort: 'low' } }) }),
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
@@ -146,11 +182,10 @@ export async function callModel({ apiKey, model, system, messages, maxTokens = 1
   }
   if (!res.ok) {
     const detail = (await res.text().catch(() => '')).slice(0, 300);
-    const code = res.status === 401 || res.status === 403 ? 'AUTH' : res.status === 429 || res.status === 529 ? 'BUSY' : 'PROVIDER';
-    throw new ZuriError(code, `provider ${res.status}: ${detail}`);
+    throw new ZuriError(failureCode(res.status, detail), `provider ${res.status}: ${detail}`);
   }
   const data = await res.json().catch(() => null);
   const text = (data?.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
-  if (!text) throw new ZuriError('EMPTY', 'empty answer');
+  if (!text) throw new ZuriError('EMPTY', `empty answer (stop_reason: ${data?.stop_reason || 'unknown'})`);
   return text;
 }
