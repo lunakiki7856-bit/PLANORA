@@ -5,6 +5,8 @@ const SKIES = {
   midnight: { a: '#0F1F4A', b: '#050B1E', star: '#DCE8FF', accent: '#9FC3FF', neb: ['#3E6BD6', '#7FD0E8'] },
   dawn: { a: '#5A2A5E', b: '#1E0B2E', star: '#FFE9D6', accent: '#F2B880', neb: ['#D9739A', '#F2B880'] },
   ember: { a: '#4A1B22', b: '#1A0709', star: '#FFE3D0', accent: '#F28C5B', neb: ['#C4452F', '#F2B880'] },
+  rose: { a: '#5B1E45', b: '#20081A', star: '#FFE3F1', accent: '#F59AC4', neb: ['#C2477E', '#F59AC4'] },
+  emerald: { a: '#0E3D2B', b: '#04160F', star: '#E2FBEA', accent: '#8FE0A8', neb: ['#23905F', '#8FE0A8'] },
   ocean: { a: '#0B3340', b: '#031319', star: '#DDF6F4', accent: '#6FD3C8', neb: ['#1F8A9C', '#7FD0E8'] },
 };
 const PLANET_COLORS = { education: '#7FB1F2', career: '#E0A25B', finance: '#7CC59C', personal: '#C9A6F5', health: '#F29AA6', custom: '#E8D27A' };
@@ -50,6 +52,13 @@ export default function UniverseScene({ data }) {
       {level >= 15 && <g opacity=".55" transform="rotate(-25 290 220)"><ellipse cx="290" cy="220" rx="46" ry="14" fill="url(#neb2)" /><ellipse cx="290" cy="220" rx="30" ry="9" fill={sky.accent} opacity=".25" /><circle cx="290" cy="220" r="4" fill="#fff" /></g>}
       {Array.from({ length: Math.min(data.beacons || 0, 8) }, (_, i) => (
         <g key={`b${i}`} transform={`translate(${30 + i * 42} ${24 + (i % 2) * 14})`}><path d="M0-7L2 0 0 7-2 0Z M-7 0L0-2 7 0 0 2Z" fill={sky.accent} /><title>{data.beaconTitle || ''}</title></g>
+      ))}
+      {data.game?.streak > 0 && <ellipse cx={W / 2} cy={H / 2} rx={W * 0.55} ry={H * 0.55} fill="url(#neb2)" opacity={Math.min(1, 0.3 + data.game.streak * 0.1)} />}
+      {Array.from({ length: Math.min(level - 1, 6) }, (_, i) => (
+        <g key={`g${i}`} transform={`translate(${36 + i * 58} ${150 + (i % 2) * 24})`}>
+          <circle r={6 + (i % 3) * 2} fill={i % 2 ? sky.accent : sky.neb[0]} />
+          <circle cx="-2" cy="-2" r="2.5" fill="#fff" opacity=".35" />
+        </g>
       ))}
       {line && <polyline points={line} fill="none" stroke={sky.accent} strokeOpacity=".5" strokeWidth=".8" />}
       {planets.map((p) => (

@@ -158,4 +158,7 @@ export default {
   'privacy.cancelSub': 'You have a monthly Premium subscription. Cancel it in Telegram (open your Stars balance and look for Subscriptions) so you are not charged again.',
   'privacy.close': 'Close',
   'focus.expired': 'A session ended while you were away for a long time, so it was not counted.',
+  'game.today': "Today's quests", 'game.streak': 'Streak: {n} days', 'game.quest.task': 'Finish 1 task', 'game.quest.focus': 'Finish a focus session (10 minutes or more)',
+  'game.shining': 'Both quests done. Your universe is shining!', 'game.hint': 'Each task and each 10-minute focus session earns a star. Every new level adds a planet.',
+  'theme.rose': 'Rose', 'theme.emerald': 'Emerald',
 };

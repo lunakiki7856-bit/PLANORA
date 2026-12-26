@@ -1,6 +1,11 @@
 // Pure game rules (no database access), so they are easy to test.
 export const XP_PER_TASK = 10;
 export const XP_PER_PLAN = 50;
+export const XP_PER_FOCUS = 5;
+// Only a finished focus session of at least 10 minutes earns a star (short test runs do not).
+export const STAR_FOCUS_SECONDS = 600;
+// Sky colours that open with a level. The original colours stay free.
+export const THEME_LEVELS = { rose: 2, emerald: 4 };
 
 export const levelInfo = (xp) => {
   const level = Math.floor(Math.sqrt(xp / 100)) + 1;

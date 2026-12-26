@@ -7,7 +7,7 @@ import Icon from '../components/Icon.jsx';
 import UniverseScene from '../components/UniverseScene.jsx';
 import { Bar, ErrorState, Loading, PageHead } from '../components/ui.jsx';
 
-export default function Universe() {
+export default function Universe({ go }) {
   const { t, me, locale, version, updateMe } = useApp();
   const { data, error, loading, reload } = useAsync(() => api.universe(), [version, me.universeTheme]);
   const [name, setName] = useState(me.universeName || '');
@@ -28,6 +28,21 @@ export default function Universe() {
         {data.stars > 160 && <p className="muted small">{t('universe.moreStars', { n: 160, total: data.stars })}</p>}
         {data.beacons > 0 && <p className="muted small">{t('universe.beacons', { n: data.beacons })}</p>}
       </div>
+
+      {data.game && (
+        <section>
+          <div className="section-title"><h2>{t('game.today')}</h2><span className="muted small">{t('game.streak', { n: data.game.streak })}</span></div>
+          <ul className="rows">
+            {['task', 'focus'].map((q) => (
+              <li className="row" key={q}>
+                <span className="check" aria-checked={data.game.quests[q]}><Icon name="check" /></span>
+                <button type="button" className="grow row-btn" onClick={() => go(q === 'task' ? 'plans' : 'focus')}>{t(`game.quest.${q}`)}</button>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">{data.game.quests.task && data.game.quests.focus ? t('game.shining') : t('game.hint')}</p>
+        </section>
+      )}
 
       <section>
         <div className="xp">
@@ -80,7 +95,11 @@ export default function Universe() {
         <div className="field">
           <span className="label">{t('universe.theme')}</span>
           <div className="chips" role="group" aria-label={t('universe.theme')}>
-            {['amethyst', 'midnight', 'dawn', 'ember', 'ocean'].map((v) => <button key={v} className="chip" aria-pressed={me.universeTheme === v} onClick={() => updateMe({ universeTheme: v })}>{t(`theme.${v}`)}</button>)}
+            {['amethyst', 'midnight', 'dawn', 'ember', 'ocean', 'rose', 'emerald'].map((v) => {
+              const need = data.themeLevels?.[v] || 1;
+              const locked = lv.level < need && me.universeTheme !== v;
+              return <button type="button" key={v} className="chip" disabled={locked} aria-pressed={me.universeTheme === v} onClick={() => updateMe({ universeTheme: v })}>{locked && '🔒 '}{t(`theme.${v}`)}{locked && ` · ${t('universe.atLevel', { n: need })}`}</button>;
+            })}
           </div>
         </div>
       </section>

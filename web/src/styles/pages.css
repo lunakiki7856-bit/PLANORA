@@ -27,6 +27,7 @@
 @keyframes dot { 50% { transform: translateY(-4px); opacity: .5; } }
 
 /* Universe */
+.chips .chip:disabled { opacity: .55; cursor: not-allowed; }
 .scene { border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: #120726; }
 .scene svg { display: block; width: 100%; height: auto; }
 .twinkle { animation: twinkle 4s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .45; } }

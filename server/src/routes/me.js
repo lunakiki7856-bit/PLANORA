@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { getStats } from '../services/gamification.js';
+import { THEME_LEVELS } from '../services/levels.js';
 import { z } from 'zod';
 import { query, tx } from '../db.js';
 import { asyncHandler, HttpError } from '../middleware/error.js';
@@ -28,7 +30,7 @@ const patchSchema = z.object({
   summaryHour: z.number().int().min(0).max(23),
   zuriGender: z.enum(['female', 'male']),
   universeName: str(40).nullable(),
-  universeTheme: z.enum(['amethyst', 'midnight', 'dawn', 'ember', 'ocean']),
+  universeTheme: z.enum(['amethyst', 'midnight', 'dawn', 'ember', 'ocean', 'rose', 'emerald']),
 }).partial().strict();
 
 const COLUMNS = {
@@ -41,6 +43,8 @@ router.patch('/', asyncHandler(async (req, res) => {
   const body = patchSchema.parse(req.body);
   const keys = Object.keys(body);
   if (!keys.length) return res.json({ user: publicUser(req.user) });
+  const need = THEME_LEVELS[body.universeTheme];
+  if (need && (await getStats(req.user)).level.level < need) throw new HttpError(403, 'LOCKED', `This sky opens at level ${need}.`);
   const sets = keys.map((k, i) => `${COLUMNS[k]} = $${i + 2}`).join(', ');
   const { rows } = await query(`UPDATE users SET ${sets} WHERE id=$1 RETURNING *`, [req.user.id, ...keys.map((k) => body[k] === '' ? null : body[k])]);
   res.json({ user: publicUser(rows[0]) });

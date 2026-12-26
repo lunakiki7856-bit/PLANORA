@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { query } from '../db.js';
 import { asyncHandler } from '../middleware/error.js';
-import { getStats, UNLOCKS, ACHIEVEMENTS } from '../services/gamification.js';
+import { THEME_LEVELS } from '../services/levels.js';
+import { getStats, getGame, UNLOCKS, ACHIEVEMENTS } from '../services/gamification.js';
 
 const router = Router();
 
@@ -15,8 +16,10 @@ router.get('/universe', asyncHandler(async (req, res) => {
   res.json({
     name: req.user.universe_name,
     theme: req.user.universe_theme,
-    xp: s.xp, level: s.level, stars: s.tasksDone, beacons: s.dreamsAchieved, seed: req.user.id,
+    xp: s.xp, level: s.level, stars: s.tasksDone + s.focusStars, beacons: s.dreamsAchieved, seed: req.user.id,
     planets: rows,
+    game: await getGame(req.user, s),
+    themeLevels: THEME_LEVELS,
     unlocks: UNLOCKS.map((u) => ({ ...u, unlocked: s.level.level >= u.level })),
     badges: ACHIEVEMENTS.map((a) => ({ code: a.code, unlockedAt: have.get(a.code) || null })),
   });

@@ -41,6 +41,18 @@ test('API end to end: plans, dreams, daily limit counter, bad input, data deleti
     assert.equal((await call('GET', '/api/zuri/status')).body.usedToday, 0, 'a failed answer must not use the allowance');
     assert.equal((await call('POST', '/api/tasks', { title: 'a\u0000b' })).status, 201);
     assert.equal((await call('GET', '/api/plans/1e30')).status, 400);
+    // The Universe game: a short focus run earns no star, a 10-minute one does; locked skies stay locked.
+    const session = (seconds) => call('POST', '/api/focus/sessions', { kind: 'focus', plannedSeconds: seconds, actualSeconds: seconds, completed: true, label: '' });
+    const before = (await call('GET', '/api/universe')).body;
+    assert.equal((await session(60)).status, 201);
+    assert.equal((await call('GET', '/api/universe')).body.stars, before.stars);
+    assert.equal((await session(600)).status, 201);
+    const after = (await call('GET', '/api/universe')).body;
+    assert.equal(after.stars, before.stars + 1);
+    assert.equal(after.xp, before.xp + 5);
+    assert.equal(after.game.quests.focus, true);
+    assert.equal(after.game.streak, 1);
+    assert.equal((await call('PATCH', '/api/me', { universeTheme: 'emerald' })).status, 403);
     assert.equal((await call('DELETE', '/api/me/data', undefined, { 'x-confirm': 'delete-my-data' })).status, 200);
     assert.equal((await db.query('SELECT COUNT(*)::int AS n FROM plans')).rows[0].n, 0);
   } finally {
