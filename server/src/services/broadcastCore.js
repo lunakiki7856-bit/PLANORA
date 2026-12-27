@@ -19,3 +19,12 @@ export async function sendToAll({ users, text, send, onBlocked, onProgress, dela
   await onProgress({ sent, failed });
   return { sent, failed, total: users.length };
 }
+
+/** A sender for a picture post: the picture is uploaded once, then Telegram's file_id is reused for everyone else. */
+export function photoSender(sendPhoto, upload) {
+  let fileId = null;
+  return async (telegramId, caption) => {
+    const msg = await sendPhoto(telegramId, fileId ?? upload(), caption ? { caption } : {});
+    fileId ??= msg?.photo?.at(-1)?.file_id ?? null;
+  };
+}

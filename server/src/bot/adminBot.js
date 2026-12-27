@@ -8,7 +8,7 @@ import { startBroadcast } from '../services/broadcast.js';
 import { refundPayment } from '../services/premium.js';
 import { botState } from '../services/adminData.js';
 
-const pending = new Map(); // adminId -> broadcast text awaiting confirmation
+const pending = new Map(); // adminId -> { text, fileId } awaiting confirmation
 
 export async function startAdminBot() {
   const bot = new Bot(config.adminBotToken);
@@ -18,7 +18,7 @@ export async function startAdminBot() {
   // Server-side authorization: anyone not on the allow-list is silently ignored.
   bot.use(async (ctx, next) => { if (ctx.from && config.adminIds.includes(String(ctx.from.id))) await next(); });
 
-  bot.command(['start', 'help'], (ctx) => ctx.reply('PLANORA admin\n/stats - users and usage\n/health - system health\n/errors - recent errors\n/growth - new users per day\n/broadcast <text> - message all users\n/refund <charge_id> - refund a Stars payment\n/unmatched - payments not applied to an account'));
+  bot.command(['start', 'help'], (ctx) => ctx.reply('PLANORA admin\n/stats - users and usage\n/health - system health\n/errors - recent errors\n/growth - new users per day\n/broadcast <text> - message all users\nSend a picture (with a caption) to post it to all users\n/refund <charge_id> - refund a Stars payment\n/unmatched - payments not applied to an account'));
 
   bot.command('stats', async (ctx) => {
     const s = await adminStats();
@@ -47,21 +47,42 @@ export async function startAdminBot() {
   bot.command('broadcast', async (ctx) => {
     const text = ctx.match.trim();
     if (!text) return ctx.reply('Usage: /broadcast Your announcement');
-    pending.set(ctx.from.id, text);
+    pending.set(ctx.from.id, { text });
     await ctx.reply(`Send this to all users?\n\n${text}`, { reply_markup: new InlineKeyboard().text('Send', 'bc:yes').text('Cancel', 'bc:no') });
   });
 
+  // A picture sent to the admin bot (as a photo or an image file) can be posted to all users after confirmation.
+  bot.on(['message:photo', 'message:document'], async (ctx) => {
+    const doc = ctx.message.document;
+    if (doc && !/^image\/(png|jpe?g)$/.test(doc.mime_type || '')) return ctx.reply('Please send a JPG or PNG picture.');
+    const file = doc || ctx.message.photo.at(-1);
+    if (file.file_size > 10 * 1024 * 1024) return ctx.reply('That picture is over 10 MB. Please send a smaller one.');
+    const text = (ctx.message.caption || '').replace(/^\/broadcast(@\w+)?\s*/, '').trim();
+    pending.set(ctx.from.id, { text, fileId: file.file_id });
+    await ctx.reply(`Post this picture to all users?${text ? `\n\nCaption:\n${text}` : ' (no caption)'}`,
+      { reply_markup: new InlineKeyboard().text('Send', 'bc:yes').text('Cancel', 'bc:no') });
+  });
+
+  // The public bot cannot use the admin bot's file_id, so the picture is downloaded and uploaded again.
+  const download = async (fileId) => {
+    const file = await bot.api.getFile(fileId);
+    const res = await fetch(`https://api.telegram.org/file/bot${config.adminBotToken}/${file.file_path}`);
+    if (!res.ok) throw new Error('Could not download the picture. Please send it again.');
+    return Buffer.from(await res.arrayBuffer());
+  };
+
   bot.callbackQuery(['bc:yes', 'bc:no'], async (ctx) => {
-    const text = pending.get(ctx.from.id);
+    const post = pending.get(ctx.from.id);
     pending.delete(ctx.from.id);
     await ctx.answerCallbackQuery();
-    if (ctx.callbackQuery.data === 'bc:no' || !text) return ctx.editMessageText('Cancelled.');
+    if (ctx.callbackQuery.data === 'bc:no' || !post) return ctx.editMessageText('Cancelled.');
     try {
       const adminChat = ctx.from.id;
-      const r = await startBroadcast(text, adminChat, (done) => {
+      const photo = post.fileId ? await download(post.fileId) : null;
+      const r = await startBroadcast(post.text, adminChat, (done) => {
         const msg = done.error ? `Broadcast stopped: ${done.error}` : `Broadcast finished. Delivered: ${done.sent}, failed: ${done.failed}, total: ${done.total}.`;
         bot.api.sendMessage(adminChat, msg).catch(() => {});
-      });
+      }, photo);
       await ctx.editMessageText(`Sending to ${r.total} users in the background. I will message you when it is done.`);
     } catch (e) {
       await ctx.editMessageText(`Broadcast not started: ${e.message}`);

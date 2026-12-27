@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sslOptions } from '../src/services/dbSsl.js';
 import { upsertUser } from '../src/services/userUpsert.js';
-import { sendToAll } from '../src/services/broadcastCore.js';
+import { sendToAll, photoSender } from '../src/services/broadcastCore.js';
 import { recordLedger, markRefunded } from '../src/services/paymentLedger.js';
 import { parseIds, parseDays } from '../src/services/ids.js';
 import { ymd } from '../src/validate.js';
@@ -95,4 +95,13 @@ test('retention days: 0 means keep forever, blank or junk falls back to the defa
   assert.equal(parseDays('', 2555), 2555);
   assert.equal(parseDays('abc', 2555), 2555);
   assert.equal(parseDays('-5', 2555), 2555);
+});
+
+test('picture broadcast uploads once, then reuses the file id', async () => {
+  const sent = []; let uploads = 0;
+  const send = photoSender(async (tg, file, opts) => { sent.push({ tg, file, opts }); return { photo: [{ file_id: 'small' }, { file_id: 'big' }] }; }, () => { uploads += 1; return 'BYTES'; });
+  await send(1, 'Hello'); await send(2, 'Hello');
+  assert.equal(uploads, 1);
+  assert.deepEqual(sent.map((x) => x.file), ['BYTES', 'big']);
+  assert.deepEqual(sent[0].opts, { caption: 'Hello' });
 });
