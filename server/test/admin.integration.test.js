@@ -26,14 +26,14 @@ test('admin API end to end', { skip: !url && 'set TEST_DATABASE_URL to run', tim
   const server = spawn(process.execPath, [fileURLToPath(new URL('../src/index.js', import.meta.url))], {
     stdio: ['ignore', 'ignore', 'ignore'],
     env: { ...process.env, DATABASE_URL: url, DATABASE_SSL: 'off', NODE_ENV: 'test', PORT: String(PORT), DEV_AUTH_BYPASS: '',
-      BOT_TOKEN: PUBLIC, ADMIN_BOT_TOKEN: ADMIN, ADMIN_TELEGRAM_IDS: '42', ADMIN_VIEWER_IDS: '', CREATOR_TELEGRAM_IDS: '',
+      BOT_TOKEN: PUBLIC, ADMIN_BOT_TOKEN: ADMIN, ADMIN_TELEGRAM_IDS: '4242', ADMIN_VIEWER_IDS: '', CREATOR_TELEGRAM_IDS: '',
       PUBLIC_URL: '', RENDER_EXTERNAL_URL: '', ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '', TELEGRAM_MODE: 'polling' },
   });
   const call = async (method, path, auth, body) => {
     const res = await fetch(`http://127.0.0.1:${PORT}${path}`, { method, headers: { 'content-type': 'application/json', ...(auth && { authorization: auth }) }, body: body && JSON.stringify(body) });
     return { status: res.status, body: await res.json().catch(() => ({})) };
   };
-  const owner = sign({ id: 42, first_name: 'Owner' }, ADMIN);
+  const owner = sign({ id: 4242, first_name: 'Owner' }, ADMIN);
   const sara = sign({ id: 1001, first_name: 'Sara', username: 'sara' }, PUBLIC);
   try {
     for (let i = 0; ; i += 1) {

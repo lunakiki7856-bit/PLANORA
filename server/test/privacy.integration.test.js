@@ -24,6 +24,7 @@ test('privacy against a real database: data deletion, account deletion, retained
     const mk = async (tg) => (await q("INSERT INTO users (telegram_id, first_name, universe_name, premium_until) VALUES ($1,'U','My sky', now() + interval '10 days') RETURNING *", [tg])).rows[0];
     const fill = async (u) => {
       const id = u.id;
+      await q('INSERT INTO user_activity_days (user_id, day) VALUES ($1, current_date) ON CONFLICT DO NOTHING', [id]);
       const { rows: [plan] } = await q("INSERT INTO plans (user_id, title) VALUES ($1,'p') RETURNING id", [id]);
       await q("INSERT INTO tasks (user_id, plan_id, title) VALUES ($1,$2,'t')", [id, plan.id]);
       await q("INSERT INTO achievements (user_id, code) VALUES ($1,'first_step')", [id]);
