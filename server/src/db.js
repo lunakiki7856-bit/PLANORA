@@ -1,6 +1,7 @@
 import pg from 'pg';
 import { config } from './config.js';
 import { sslOptions } from './services/dbSsl.js';
+import { redact } from './services/redact.js';
 
 // Return DATE as 'YYYY-MM-DD' strings and BIGINT as numbers (ids stay far below 2^53).
 pg.types.setTypeParser(1082, (v) => v);
@@ -36,8 +37,8 @@ export async function logError(source, err) {
   try {
     await query('INSERT INTO error_log (source, message, stack) VALUES ($1,$2,$3)', [
       source,
-      String(err?.message || err).slice(0, 500),
-      String(err?.stack || '').slice(0, 4000),
+      redact(err?.message || err).slice(0, 500),
+      redact(err?.stack || '').slice(0, 4000),
     ]);
   } catch {
     console.error('Could not write to error_log');

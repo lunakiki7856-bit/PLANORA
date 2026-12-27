@@ -8,6 +8,7 @@ import { isLetterDue } from './letterCore.js';
 import { checkAchievements } from './gamification.js';
 import { cleanOrphanUploads } from './uploads.js';
 import { runRetention } from './retention.js';
+import { getSettings } from './settings.js';
 
 // Tries to claim (user, kind, ref, day). Returns false if it was already sent.
 async function claim(userId, kind, refId, day) {
@@ -36,7 +37,8 @@ const todaysTasks = async (userId, day, onlyOpen) =>
 /** Runs every minute. Each user is handled in their own time zone. */
 export async function tick() {
   if (!getPublicBot()) return; // claiming a reminder without being able to send it would lose it
-  const { rows: users } = await query('SELECT * FROM users WHERE bot_blocked = FALSE');
+  if (!(await getSettings()).userReminders) return; // switched off in the admin dashboard
+  const { rows: users } = await query('SELECT * FROM users WHERE bot_blocked = FALSE AND telegram_id NOT IN (SELECT telegram_id FROM suspensions)');
   for (const u of users) {
     try { await tickUser(u); } catch (e) { await logError('notifier', e); } // one bad user must not stop everyone else
   }

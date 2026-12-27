@@ -5,6 +5,7 @@ import { HttpError } from '../middleware/error.js';
 import { getPublicBot } from '../bot/instances.js';
 import { notifyAdmins } from './adminNotify.js';
 import { bt } from '../bot/text.js';
+import { getSettings } from './settings.js';
 import { recordLedger, markRefunded } from './paymentLedger.js';
 import { makePlans, isPremium, limitsFor, LIMITS, SUBSCRIPTION_PERIOD, checkPreCheckout, checkPayment, newExpiry } from './premiumCore.js';
 
@@ -108,7 +109,7 @@ export function registerPayments(bot) {
         return;
       }
       await ctx.reply(bt(result.user.language).premiumThanks(result.expires.toISOString().slice(0, 10)));
-      await notifyAdmins(`Premium payment received: ${result.stars} Stars (${result.plan}).`);
+      if ((await getSettings()).notifyPayments) await notifyAdmins(`Premium payment received: ${result.stars} Stars (${result.plan}).`);
     } catch (e) {
       await logError('payments', e);
       // Nothing was committed: fail the update so that (in webhook mode) Telegram delivers it again.

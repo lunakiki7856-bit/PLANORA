@@ -4,6 +4,7 @@ import { query, logError } from '../db.js';
 import { bt, geminiPrivacy } from './text.js';
 import { useWebhook } from './webhook.js';
 import { localNow } from '../services/dates.js';
+import { isSuspended } from '../services/settings.js';
 import { getStats } from '../services/gamification.js';
 import { setPublicBot } from './instances.js';
 import { botState } from '../services/adminData.js';
@@ -22,6 +23,15 @@ export async function startPublicBot() {
   setPublicBot(bot);
 
   bot.catch(async (err) => { console.error('Public bot error', err.error); await logError('bot', err.error); });
+
+  // Suspended accounts get no data commands. Payments, terms and support keep working.
+  bot.use(async (ctx, next) => {
+    const command = ctx.message?.text?.match(/^\/(\w+)/)?.[1];
+    if (command && !['paysupport', 'terms', 'privacy'].includes(command) && ctx.from && (await isSuspended(ctx.from.id))) {
+      return ctx.reply('This account is suspended. / ይህ መለያ ታግዷል።');
+    }
+    return next();
+  });
 
   // Registered users only for data commands; /start and /help work for everyone.
   bot.command('start', async (ctx) => {

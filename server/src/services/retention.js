@@ -5,6 +5,8 @@ export const RETENTION = {
   pendingOrderDays: 7,
   deletionLogDays: 730,
   zuriMessagesPerUser: 1000,
+  zuriEventDays: 90,
+  auditLogDays: 365,
 };
 
 /** `run(sql, params)` executes a statement. `paymentRecordDays` comes from PAYMENT_RECORD_RETENTION_DAYS. */
@@ -21,6 +23,8 @@ export async function runRetention(run, { paymentRecordDays }) {
   await exec('zuri_messages', `DELETE FROM zuri_messages m USING (
       SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) AS rn FROM zuri_messages) x WHERE x.rn > $1
     ) old WHERE m.id = old.id`, [r.zuriMessagesPerUser]);
+  await exec('zuri_events', 'DELETE FROM zuri_events WHERE created_at < now() - make_interval(days => $1)', [r.zuriEventDays]);
+  await exec('admin_audit_log', 'DELETE FROM admin_audit_log WHERE created_at < now() - make_interval(days => $1)', [r.auditLogDays]);
   if (paymentRecordDays > 0) {
     await exec('payment_ledger', 'DELETE FROM payment_ledger WHERE paid_at < now() - make_interval(days => $1)', [paymentRecordDays]);
   }

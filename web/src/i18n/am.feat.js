@@ -34,6 +34,9 @@ export default {
   'error.ZURI_TIMEOUT.male': 'ዙሪ ለመመለስ ረጅም ጊዜ ወሰደበት። እባክዎ እንደገና ይሞክሩ።',
   'error.ZURI_BUSY.male': 'ዙሪ አሁን በጣም ተጠምዷል። እባክዎ ትንሽ ቆይተው ይሞክሩ።',
   'profile.zuriGender': 'የዙሪ ፆታ', 'zuri.female': 'ሴት', 'zuri.male': 'ወንድ',
+  'error.ZURI_DISABLED': 'የዙሪ አገልግሎት ለጊዜው ቆሟል። እባክዎ ቆይተው ይሞክሩ።',
+  'error.SUSPENDED': 'ይህ መለያ ታግዷል።',
+  'error.MAINTENANCE': 'PLANORA እየተሻሻለ ነው',
   'error.ZURI_SETUP': 'ዙሪ በማዋቀር ችግር ምክንያት መመለስ አልቻለችም። የመተግበሪያው ባለቤት ማስተካከል ይኖርበታል።',
   'error.ZURI_PROVIDER_ERROR': 'ዙሪ አሁን መመለስ አልቻለችም። እባክዎ እንደገና ይሞክሩ።',
 

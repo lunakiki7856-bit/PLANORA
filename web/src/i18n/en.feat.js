@@ -20,6 +20,9 @@ export default {
   'zuri.geminiNotice': 'ZURI uses Google Gemini’s free service. Google may use what you send, and ZURI’s notes about you, to improve its products, and people may read it. Do not share private information.',
   'zuri.notConnected.body.male': 'ZURI cannot answer until an AI service is connected. His chat will appear here once the app owner finishes setup.',
   'profile.zuriGender': 'ZURI’s gender', 'zuri.female': 'Female', 'zuri.male': 'Male',
+  'error.ZURI_DISABLED': 'ZURI is paused for a short time. Please try again later.',
+  'error.SUSPENDED': 'This account is suspended.',
+  'error.MAINTENANCE': 'PLANORA is being updated',
   'error.ZURI_SETUP': 'ZURI cannot answer because of a setup problem. The app owner needs to fix it.',
   'error.ZURI_PROVIDER_ERROR': 'ZURI could not answer right now. Please try again.',
 

@@ -17,6 +17,9 @@ import homeRoutes from './routes/home.js';
 import statsRoutes from './routes/stats.js';
 import zuriRoutes from './routes/zuri.js';
 import adminRoutes from './routes/admin.js';
+import adminAppRoutes from './routes/adminApp.js';
+import { adminAuth } from './middleware/adminAuth.js';
+import { markInterrupted } from './services/broadcast.js';
 import savingsRoutes from './routes/savings.js';
 import focusRoutes from './routes/focus.js';
 import memoriesRoutes from './routes/memories.js';
@@ -26,13 +29,14 @@ import premiumRoutes from './routes/premium.js';
 import filesRoutes from './routes/files.js';
 import { startPublicBot } from './bot/publicBot.js';
 import { startAdminBot } from './bot/adminBot.js';
-import { checkModel, ownerHint } from './services/zuriCore.js';
+import { checkModel, ownerHint, callModelWithRetry } from './services/zuriCore.js';
 import { webhookRoute } from './bot/webhook.js';
 import { startNotifier, stopNotifier } from './services/notifier.js';
 import { getPublicBot, getAdminBot } from './bot/instances.js';
 
 assertConfig();
 await runMigrations();
+await markInterrupted();
 
 const app = express();
 app.set('trust proxy', 1);
@@ -58,6 +62,12 @@ app.post('/telegram/:name', webhookRoute);
 app.get('/health', async (req, res) => {
   try { await query('SELECT 1'); res.json({ ok: true }); } catch { res.status(503).json({ ok: false }); }
 });
+
+// The admin dashboard has its own sign-in (admin bot), mounted before the public API so it never creates app users.
+app.use('/api/admin-app',
+  rateLimit({ windowMs: 60_000, limit: 150, standardHeaders: true, legacyHeaders: false }),
+  adminAuth({ botToken: config.adminBotToken, ownerIds: config.adminIds, viewerIds: config.viewerIds }),
+  adminAppRoutes, notFound);
 
 const api = express.Router();
 api.use(rateLimit({ windowMs: 60_000, limit: 240, standardHeaders: true, legacyHeaders: false }));
@@ -87,6 +97,7 @@ if (fs.existsSync(dist)) {
   // Vite file names contain a content hash, so /assets can be cached for a year; index.html must always be re-checked.
   app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true, index: false }), notFound); // a missing asset is a 404, never the HTML page
   app.use(express.static(dist, { maxAge: '1h', index: false }));
+  app.get(['/admin', '/admin/'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(dist, 'admin.html')); });
   app.get('*', (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(dist, 'index.html')); });
 }
 app.use(errorHandler);
@@ -98,6 +109,14 @@ if (!config.zuri.apiKey) console.warn('ZURI: not connected. Set GEMINI_API_KEY o
 else checkModel(config.zuri).then((code) => (code
   ? console.error(`ZURI check failed [${code}]: ${ownerHint(code, config.zuri.provider)}`)
   : console.log(`ZURI: ${config.zuri.provider} API key accepted, model ${config.zuri.model} is available.`)));
+
+// In production, ask for one tiny real reply at start-up and log the result, so a broken AI is noticed at once.
+if (config.isProd && config.zuri.apiKey) {
+  const t0 = Date.now();
+  callModelWithRetry({ ...config.zuri, system: 'Reply with one short sentence.', maxTokens: 500, messages: [{ role: 'user', content: 'Say hello.' }] })
+    .then(() => console.log(`ZURI self-test: real reply received in ${Date.now() - t0} ms`))
+    .catch((e) => console.error(`ZURI self-test failed [${e.code}]: ${ownerHint(e.code, config.zuri.provider)}`));
+}
 
 if (config.botToken) {
   startPublicBot().catch((e) => { console.error('Public bot failed to start:', e.message); logError('bot-start', e); });

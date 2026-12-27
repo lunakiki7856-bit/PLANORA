@@ -7,6 +7,7 @@ import { asyncHandler, HttpError } from '../middleware/error.js';
 import { limitsFor } from '../services/premiumCore.js';
 import { chat, zuriConfigured } from '../services/zuri.js';
 import { addMemory, listMemories, updateMemory, removeMemory, removeAllMemories, MemoryError, MAX_MEMORIES } from '../services/zuriMemory.js';
+import { getSettings } from '../services/settings.js';
 import { idOf, str } from '../validate.js';
 import { reserveMessage, releaseMessage, usedToday } from '../services/zuriQuota.js';
 
@@ -25,6 +26,7 @@ router.get('/messages', asyncHandler(async (req, res) => {
 
 router.post('/chat', limiter, asyncHandler(async (req, res) => {
   const { message } = z.object({ message: str(2000, 1) }).parse(req.body);
+  if (!(await getSettings()).zuriEnabled) throw new HttpError(503, 'ZURI_DISABLED', 'ZURI is paused for a short time.');
   if (!(await reserveMessage(query, req.user.id, limitsFor(req.user).zuriPerDay))) throw new HttpError(429, 'ZURI_DAILY_LIMIT', 'Daily ZURI limit reached.');
   try {
     res.json(await chat(req.user, message));

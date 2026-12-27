@@ -70,8 +70,8 @@ export default function App() {
   if (bootError) {
     return (
       <main className="page">
-        <Empty icon="lock" title={bootError.code === 'UNAUTHORIZED' ? t('auth.title') : t('error.generic')}
-          body={bootError.code === 'UNAUTHORIZED' ? t('auth.body') : errorText(bootError)} />
+        <Empty icon="lock" title={bootError.code === 'UNAUTHORIZED' ? t('auth.title') : ['MAINTENANCE', 'SUSPENDED'].includes(bootError.code) ? errorText(bootError) : t('error.generic')}
+          body={bootError.code === 'UNAUTHORIZED' ? t('auth.body') : bootError.code === 'MAINTENANCE' ? bootError.message : bootError.code === 'SUSPENDED' ? '' : errorText(bootError)} />
       </main>
     );
   }

@@ -8,6 +8,7 @@ export const CONTENT_TABLES = [
   'savings_contributions', 'savings_goals',
   'dreams', 'dream_boards', 'memories',
   'tasks', 'plans',
+  'user_activity_days',
   'uploads',
 ];
 
@@ -18,7 +19,7 @@ export const RETAINED_ON_DATA_DELETE = ['users', 'premium_orders', 'premium_paym
 export const ACCOUNT_TABLES = ['premium_payments', 'premium_orders'];
 
 /** Kept even after the account is deleted: payment and legal records only. No content, no link to a user row. */
-export const RETAINED_ON_ACCOUNT_DELETE = ['payment_ledger', 'data_deletion_log'];
+export const RETAINED_ON_ACCOUNT_DELETE = ['payment_ledger', 'data_deletion_log', 'suspensions']; // a suspension must survive re-registering
 
 const count = async (client, sql, params) => (await client.query(sql, params)).rowCount;
 

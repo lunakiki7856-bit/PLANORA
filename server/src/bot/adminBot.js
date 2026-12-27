@@ -18,7 +18,11 @@ export async function startAdminBot() {
   // Server-side authorization: anyone not on the allow-list is silently ignored.
   bot.use(async (ctx, next) => { if (ctx.from && config.adminIds.includes(String(ctx.from.id))) await next(); });
 
-  bot.command(['start', 'help'], (ctx) => ctx.reply('PLANORA admin\n/stats - users and usage\n/health - system health\n/errors - recent errors\n/growth - new users per day\n/broadcast <text> - message all users\nSend a picture (with a caption) to post it to all users\n/refund <charge_id> - refund a Stars payment\n/unmatched - payments not applied to an account'));
+  const dashboard = () => (config.publicUrl ? { reply_markup: new InlineKeyboard().webApp('Open Admin Dashboard', `${config.publicUrl}/admin`) } : {});
+  bot.command('start', (ctx) => ctx.reply(`Welcome to PLANORA admin, ${ctx.from.first_name || ''}.\nOpen the dashboard below, or type /help for the chat commands.`, dashboard()));
+  bot.command('dashboard', (ctx) => ctx.reply(config.publicUrl ? 'Your dashboard:' : 'The app address is not set on the server.', dashboard()));
+
+  bot.command('help', (ctx) => ctx.reply('PLANORA admin\n/dashboard - open the dashboard\n/stats - users and usage\n/health - system health\n/errors - recent errors\n/growth - new users per day\n/broadcast <text> - message all users\nSend a picture (with a caption) to post it to all users\n/refund <charge_id> - refund a Stars payment\n/unmatched - payments not applied to an account'));
 
   bot.command('stats', async (ctx) => {
     const s = await adminStats();
@@ -109,7 +113,7 @@ export async function startAdminBot() {
   // The "/" menu inside Telegram. A failure here must not stop the bot.
   try {
     await bot.api.setMyCommands([
-      { command: 'stats', description: 'Users and usage' }, { command: 'growth', description: 'New users per day' },
+      { command: 'dashboard', description: 'Open Admin Dashboard' }, { command: 'stats', description: 'Users and usage' }, { command: 'growth', description: 'New users per day' },
       { command: 'health', description: 'System health' }, { command: 'errors', description: 'Recent errors' },
       { command: 'broadcast', description: 'Message all users' }, { command: 'unmatched', description: 'Unmatched payments' },
       { command: 'help', description: 'All commands' },

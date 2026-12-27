@@ -5,6 +5,8 @@ import { HttpError } from '../middleware/error.js';
 import { buildSystemPrompt, buildMessages, extractBlocks, callModelWithRetry, isCreator, isFreshConversation, fallbackReply, ownerHint, ZuriError } from './zuriCore.js';
 import { listMemories } from './zuriMemory.js';
 import { localNow } from './dates.js';
+import { getSettings } from './settings.js';
+import { notifyAdmins } from './adminNotify.js';
 
 export const zuriConfigured = () => Boolean(config.zuri.apiKey);
 
@@ -24,6 +26,10 @@ async function buildContext(user) {
   ]);
   return { plans: plans.rows, today: today.rows, week: week.rows[0], focusMinutes24h: Math.round(focus.rows[0].secs / 60) };
 }
+
+// Outcome and speed only, for the admin dashboard. Never blocks or breaks a reply.
+const record = (outcome, startedAt) => query('INSERT INTO zuri_events (outcome, latency_ms) VALUES ($1,$2)', [outcome, Date.now() - startedAt]).catch(() => {});
+let lastAlert = 0;
 
 const FAILURES = {
   TIMEOUT: [504, 'ZURI_TIMEOUT', 'ZURI took too long to answer.'],
@@ -45,16 +51,24 @@ export async function chat(user, message) {
   const system = buildSystemPrompt({ user, ctx, memories: memories.slice(0, 40), creator, today: localNow(user.timezone).date, freshConversation: isFreshConversation(hist.rows[0]?.created_at) });
 
   let raw;
+  const { zuriModel, notifyZuriFailures } = await getSettings();
+  const startedAt = Date.now();
   try {
-    raw = await callModelWithRetry({ ...config.zuri, system, maxTokens: 4000, messages: buildMessages(hist.rows.reverse(), message) }); // Amharic uses many tokens per word, so the ceiling is generous
+    raw = await callModelWithRetry({ ...config.zuri, ...(zuriModel && { model: zuriModel }), system, maxTokens: 4000, messages: buildMessages(hist.rows.reverse(), message) }); // Amharic uses many tokens per word, so the ceiling is generous
   } catch (e) {
     if (!(e instanceof ZuriError)) throw e;
     console.error(`ZURI provider problem [${e.code}]: ${ownerHint(e.code, config.zuri.provider)} ${e.message}`);
     await logError(`zuri-${e.code.toLowerCase()}`, e); // visible to the owner in the admin bot
+    await record(e.code, startedAt);
+    if (notifyZuriFailures && Date.now() - lastAlert > 3600_000) {
+      lastAlert = Date.now();
+      notifyAdmins(`ZURI could not answer (${e.code}). ${ownerHint(e.code, config.zuri.provider)}`).catch(() => {});
+    }
     const [status, code, text] = FAILURES[e.code] || [502, 'ZURI_PROVIDER_ERROR', 'ZURI could not answer right now.'];
     throw new HttpError(status, code, text);
   }
 
+  await record('ok', startedAt);
   const blocks = extractBlocks(raw);
   const proposal = parseProposal(blocks.proposal);
   const memoryProposal = parseMemoryProposal(blocks.memory);

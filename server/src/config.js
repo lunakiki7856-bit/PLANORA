@@ -36,6 +36,8 @@ export const config = {
   adminBotToken: env.ADMIN_BOT_TOKEN || '',
   // Only numeric Telegram ids count. Anything else in the variable is ignored.
   adminIds: parseIds(env.ADMIN_TELEGRAM_IDS),
+  // Optional: these ids can open the admin dashboard but cannot change anything.
+  viewerIds: parseIds(env.ADMIN_VIEWER_IDS),
   // Telegram ids of ZURI's creator (Diana Alemayehu). Recognition is based on the verified Telegram login only, never on a typed name.
   creatorIds: parseIds(env.CREATOR_TELEGRAM_IDS),
   // Never active in production.

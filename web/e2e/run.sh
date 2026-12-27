@@ -12,3 +12,11 @@ else
   sed -e 's#<script type="module" src="/src/main.jsx"></script>#<link rel="stylesheet" href="/assets/main.css" /><script type="module" src="/assets/main.js"></script>#' index.html > "$OUT/index.html"
 fi
 node e2e/run.mjs "$OUT"
+
+# Admin dashboard (the Vite build above already contains admin.html).
+if [ ! -f "$OUT/admin.html" ]; then
+  ESB=${ESBUILD:-esbuild}
+  $ESB src/admin/main.jsx --bundle --format=esm --outfile="$OUT/assets/admin.js" --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV='"production"' --minify --log-level=warning
+  sed -e 's#<script type="module" src="/src/admin/main.jsx"></script>#<link rel="stylesheet" href="/assets/admin.css" /><script type="module" src="/assets/admin.js"></script>#' admin.html > "$OUT/admin.html"
+fi
+node e2e/admin.mjs "$OUT"
