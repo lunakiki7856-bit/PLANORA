@@ -8,7 +8,7 @@ if [ -x node_modules/.bin/vite ]; then
   npx vite build --outDir "$OUT" --emptyOutDir
 else
   ESB=${ESBUILD:-esbuild}
-  $ESB src/main.jsx --bundle --splitting --format=esm --outdir="$OUT/assets" --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV='"production"' --minify --log-level=warning
+  $ESB src/main.jsx --bundle --splitting --format=esm --outdir="$OUT/assets" --jsx=automatic --loader:.js=jsx --loader:.webp=file --asset-names='[name]-[hash]' --public-path=/assets --define:process.env.NODE_ENV='"production"' --minify --log-level=warning
   sed -e 's#<script type="module" src="/src/main.jsx"></script>#<link rel="stylesheet" href="/assets/main.css" /><script type="module" src="/assets/main.js"></script>#' index.html > "$OUT/index.html"
 fi
 node e2e/run.mjs "$OUT"

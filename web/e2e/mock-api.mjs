@@ -4,7 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
+const MIME = { '.js': 'text/javascript', '.webp': 'image/webp', '.css': 'text/css', '.html': 'text/html' };
 const today = new Date().toISOString().slice(0, 10);
 const user = { id: 1, firstName: 'Sara', lastName: 'Bekele', username: 'sara', photoUrl: null, language: 'en', theme: 'system', timezone: 'UTC',
   notifyReminders: true, notifyDeadlines: true, notifySummary: true, summaryHour: 8, universeName: 'My Sky', universeTheme: 'amethyst', createdAt: '2026-01-05T10:00:00Z', premium: false, premiumUntil: null };

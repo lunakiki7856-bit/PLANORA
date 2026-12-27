@@ -106,7 +106,7 @@ export default function Zuri({ go }) {
       <header style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
         <ZuriAvatar size={84} state={busy ? 'thinking' : speaking ? 'speaking' : text.trim() ? 'listening' : 'idle'} />
         <div style={{ flex: 1 }}>
-          <h1>{t('zuri.title')}</h1>
+          <h1>{t('zuri.title')} <span className="tag">AI</span></h1>
           <p className="muted">{t('zuri.tagline')}</p>
           {connected && status.data.dailyLimit && <p className="muted small">{t('zuri.usage', { used: Math.min(status.data.usedToday + local.filter((m) => m.role === 'user').length, status.data.dailyLimit), limit: status.data.dailyLimit })}</p>}
         </div>
