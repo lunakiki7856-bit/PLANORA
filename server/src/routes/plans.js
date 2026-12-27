@@ -80,7 +80,8 @@ router.patch('/:id', asyncHandler(async (req, res) => {
   if (b.category === 'custom' && !(b.customCategory || p.custom_category)) throw new HttpError(400, 'VALIDATION', 'Name your category.');
   const keys = Object.keys(b);
   const sets = keys.map((k, i) => `${map[k]} = $${i + 2}`);
-  const vals = keys.map((k) => (b[k] === '' ? null : b[k]));
+  // The description may be empty text (the column does not accept NULL); other empty fields are cleared.
+  const vals = keys.map((k) => (b[k] === '' && k !== 'description' ? null : b[k]));
   // Leaving the 'custom' category must not leave a stale custom name behind.
   if (b.category && b.category !== 'custom' && !keys.includes('customCategory')) { sets.push('custom_category = NULL'); }
   if (b.status) sets.push(`completed_at = ${b.status === 'completed' ? 'now()' : 'NULL'}`);

@@ -106,6 +106,19 @@ export async function startAdminBot() {
     await ctx.reply(rows.length ? 'Payments received but not applied to any account (use /refund <charge_id>):\n' + rows.map((r) => `${r.charge_id} - ${r.stars} Stars - ${new Date(r.paid_at).toISOString().slice(0, 10)}`).join('\n') : 'No unmatched payments.');
   });
 
+  // The "/" menu inside Telegram. A failure here must not stop the bot.
+  try {
+    await bot.api.setMyCommands([
+      { command: 'stats', description: 'Users and usage' }, { command: 'growth', description: 'New users per day' },
+      { command: 'health', description: 'System health' }, { command: 'errors', description: 'Recent errors' },
+      { command: 'broadcast', description: 'Message all users' }, { command: 'unmatched', description: 'Unmatched payments' },
+      { command: 'help', description: 'All commands' },
+    ]);
+  } catch (e) {
+    console.error('Could not set admin bot commands:', e.message);
+    await logError('admin-bot-setup', e);
+  }
+
   if (config.telegramMode === 'webhook') {
     await useWebhook('admin', bot, config.adminBotToken);
     botState.admin = true;

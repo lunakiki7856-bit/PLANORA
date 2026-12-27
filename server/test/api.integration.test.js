@@ -31,6 +31,7 @@ test('API end to end: plans, dreams, daily limit counter, bad input, data deleti
     const plan = await call('POST', '/api/plans', { title: 'Plan', tasks: [{ title: 'one' }] });
     assert.equal(plan.status, 201);
     assert.equal((await call('GET', '/api/home')).status, 200);
+    assert.equal((await call('PATCH', `/api/plans/${plan.body.plan.id}`, { title: 'Plan 2', description: '' })).status, 200, 'a plan with no description can be edited');
     const board = await call('POST', '/api/dreams/boards', { title: 'Board' });
     assert.equal(board.status, 201);
     const dream = await call('POST', '/api/dreams', { boardId: board.body.board.id, title: 'Dream', progress: 100 });
